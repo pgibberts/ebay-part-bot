@@ -1,0 +1,40 @@
+name: eBay PC Deal Scraper
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run eBay scraper
+        env:
+          WEBHOOK_CPU: ${{ secrets.WEBHOOK_CPU }}
+          WEBHOOK_GPU: ${{ secrets.WEBHOOK_GPU }}
+          WEBHOOK_SSD: ${{ secrets.WEBHOOK_SSD }}
+          WEBHOOK_RAM: ${{ secrets.WEBHOOK_RAM }}
+          WEBHOOK_PSU: ${{ secrets.WEBHOOK_PSU }}
+          WEBHOOK_MISC: ${{ secrets.WEBHOOK_MISC }}
+          PROXY_URL: ${{ secrets.PROXY_URL }}
+        run: python bot.py
+
+      - name: Commit updated seen_items.json
+        run: |
+          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.name "github-actions[bot]"
+          git add seen_items.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update seen items" && git push)
