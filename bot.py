@@ -12,6 +12,9 @@ PROXY_URL = os.environ.get("PROXY_URL")
 SEEN_FILE = "seen_items.json"
 CONFIG_FILE = "config.json"
 
+EBAY_BASE = "https://ebay.com"
+EBAY_SEARCH_PATH = "/sch/i.html"
+EBAY_ITEM_PATH = "/itm/"
 
 def load_json(path, default):
     if not os.path.exists(path):
@@ -19,11 +22,9 @@ def load_json(path, default):
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
-
 def save_json(path, data):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
-
 
 def build_ebay_search_url(query):
     params = {
@@ -32,8 +33,7 @@ def build_ebay_search_url(query):
         "_sop": "10",        # Sort by Newly Listed
         "LH_PrefLoc": "1",   # US Only
     }
-    return "https://ebay.com?" + urlencode(params)
-
+    return f"{EBAY_BASE}{EBAY_SEARCH_PATH}?{urlencode(params)}"
 
 def parse_price(price_text):
     if not price_text:
@@ -43,7 +43,6 @@ def parse_price(price_text):
     if match:
         return float(match.group(0).replace(",", ""))
     return None
-
 
 def calculate_tier(total_price, market_value):
     """Grades a listing from S to F based on percentage saved vs. market value."""
@@ -62,10 +61,9 @@ def calculate_tier(total_price, market_value):
     else:
         return "F", "❌ F-TIER (Overpriced)", 0xE74C3C, discount_pct
 
-
 def send_discord_alert(webhook_url, category_name, search_label, item, market_value):
     if not webhook_url:
-        print(f"Missing webhook secret for {category_name}")
+        print(f"Missing webhook secret for {category_name}", flush=True)
         return
 
     tier_letter, tier_badge, embed_color, discount_pct = calculate_tier(
@@ -131,32 +129,35 @@ def send_discord_alert(webhook_url, category_name, search_label, item, market_va
 
     resp = requests.post(webhook_url, json=payload, timeout=15)
     if resp.status_code not in (200, 204):
-        print(f"Discord error ({category_name}): {resp.status_code} {resp.text}")
-
+        print(f"Discord error ({category_name}): {resp.status_code} {resp.text}", flush=True)
 
 def fetch_listings(url):
     proxies = {"http": PROXY_URL, "https": PROXY_URL} if PROXY_URL else None
     headers = {
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
         "Accept-Language": "en-US,en;q=0.9",
-        "Referer": "https://ebay.com",
+        "Referer": f"{EBAY_BASE}/",
     }
 
-    resp = requests.get(
-        url,
-        impersonate="chrome124",
-        headers=headers,
-        proxies=proxies,
-        timeout=25,
-    )
+    try:
+        resp = requests.get(
+            url,
+            impersonate="chrome124",
+            headers=headers,
+            proxies=proxies,
+            timeout=30,
+        )
+    except Exception as e:
+        print(f"Request failed for {url}: {e}", flush=True)
+        return []
 
     if resp.status_code != 200:
-        print(f"HTTP {resp.status_code} for {url}")
+        print(f"HTTP {resp.status_code} for {url}", flush=True)
         return []
 
     html = resp.text
     if "Pardon Our Interruption" in html or "Checking your browser" in html:
-        print("Bot detection triggered (CAPTCHA / Akamai block).")
+        print("Bot detection triggered (CAPTCHA / Akamai block).", flush=True)
         return []
 
     soup = BeautifulSoup(html, "html.parser")
@@ -195,7 +196,7 @@ def fetch_listings(url):
             {
                 "id": item_id,
                 "title": title,
-                "url": f"https://ebay.com{item_id}",
+                "url": f"{EBAY_BASE}{EBAY_ITEM_PATH}{item_id}",
                 "total_price": base_price + ship_cost,
                 "shipping_text": ship_text,
                 "condition": condition,
@@ -204,7 +205,6 @@ def fetch_listings(url):
         )
 
     return results
-
 
 def main():
     config = load_json(CONFIG_FILE, {})
@@ -223,10 +223,10 @@ def main():
             market_value = float(search["market_value"])
             search_url = build_ebay_search_url(search["query"])
 
-            print(f"[{cat_key.upper()}] Scanning {label} (max ${max_price:.2f})...")
+            print(f"[{cat_key.upper()}] Scanning {label} (max ${max_price:.2f})...", flush=True)
 
             listings = fetch_listings(search_url)
-            print(f"  Found {len(listings)} listings.")
+            print(f"  Found {len(listings)} listings.", flush=True)
 
             for item in listings:
                 if item["id"] in seen_set:
@@ -241,7 +241,7 @@ def main():
 
                 if item["total_price"] <= max_price:
                     tier_letter, _, _, _ = calculate_tier(item["total_price"], market_value)
-                    print(f"  [{tier_letter}-TIER] {item['title']} - ${item['total_price']:.2f}")
+                    print(f"  [{tier_letter}-TIER] {item['title']} - ${item['total_price']:.2f}", flush=True)
                     send_discord_alert(webhook_url, cat_key, label, item, market_value)
                     total_posted += 1
                     time.sleep(1.5)
@@ -249,8 +249,7 @@ def main():
             time.sleep(random.uniform(3.5, 7.0))
 
     save_json(SEEN_FILE, seen_ids[-8000:])
-    print(f"Run complete. Posted {total_posted} deals.")
-
+    print(f"Run complete. Posted {total_posted} deals.", flush=True)
 
 if __name__ == "__main__":
     main()
