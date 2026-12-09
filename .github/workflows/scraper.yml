@@ -12,10 +12,10 @@ jobs:
       contents: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
           cache: "pip"
@@ -28,6 +28,7 @@ jobs:
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
           WEBHOOK_CPU: ${{ secrets.WEBHOOK_CPU }}
+          WEBHOOK_MOBO: ${{ secrets.WEBHOOK_MOBO }}
           WEBHOOK_GPU: ${{ secrets.WEBHOOK_GPU }}
           WEBHOOK_SSD: ${{ secrets.WEBHOOK_SSD }}
           WEBHOOK_RAM: ${{ secrets.WEBHOOK_RAM }}
