@@ -1,400 +1,111 @@
 {
   "global_excludes": [
-    "box only",
-    "empty box",
-    "empty",
-    "retail box",
-    "original box only",
-    "just the box",
-    "no card",
-    "no cpu",
-    "no gpu",
-    "no ram",
-    "no ssd",
-    "no psu",
-    "broken",
-    "for parts",
-    "parts only",
-    "not working",
-    "non working",
-    "non-working",
-    "faulty",
-    "defective",
-    "damaged",
-    "issue",
-    "issues",
-    "read description",
-    "read desc",
-    "see description",
-    "fan replacement",
-    "replacement fan",
-    "heatsink",
-    "heat sink",
-    "waterblock",
-    "water block",
-    "cooler only",
-    "stock cooler",
-    "cpu cooler",
-    "cooling fan",
-    "fan only",
-    "shroud only",
-    "wraith",
-    "stealth",
-    "spire",
-    "prism",
-    "laminar",
-    "backplate",
-    "bracket",
-    "retention",
-    "cable only",
-    "dead",
-    "untested",
-    "as is",
-    "as-is",
-    "sticker",
-    "badge",
-    "manual",
-    "shorted",
-    "burnt",
-    "burned",
-    "corroded",
-    "water damage",
-    "choose",
-    "pick your",
-    "variation",
-    "lot of"
+    "box only", "empty box", "empty", "retail box", "original box only", "just the box", "no card", "no cpu", "no gpu", "no ram", "no ssd", "no psu", "no motherboard",
+    "broken", "for parts", "parts only", "not working", "non working", "non-working", "faulty", "defective", "damaged", "issue", "issues",
+    "read description", "read desc", "see description", "fan replacement", "replacement fan", "heatsink", "heat sink", "waterblock", "water block",
+    "cooler only", "stock cooler", "cpu cooler", "cooling fan", "fan only", "shroud only", "wraith", "stealth", "spire", "prism", "laminar",
+    "backplate", "bracket", "retention", "cable only", "dead", "untested", "as is", "as-is", "sticker", "badge", "manual",
+    "shorted", "burnt", "burned", "corroded", "water damage", "liquid damage", "choose", "pick your", "variation", "lot of"
   ],
   "categories": {
     "cpu": {
       "webhook_env": "WEBHOOK_CPU",
       "ebay_category_id": "164",
       "excludes": [
-        "xeon",
-        "opteron",
-        "pentium",
-        "celeron",
-        "athlon",
-        "phenom",
-        "fx-",
-        "lga 1155",
-        "lga 1150",
-        "lga 2011",
-        "lga 1366",
-        "lga 775",
-        "am3",
-        "am3+",
-        "fm2",
-        "i7-2",
-        "i7-3",
-        "i7-4",
-        "i5-2",
-        "i5-3",
-        "i5-4",
-        "i3-2",
-        "i3-3",
-        "i3-4",
-        "motherboard combo",
-        "cooler",
-        "fan",
-        "bent pin",
-        "bent pins",
-        "missing pin",
-        "missing pins",
-        "delid",
-        "delidded"
+        "xeon", "opteron", "pentium", "celeron", "athlon", "phenom", "fx-", "lga 1155", "lga 1150", "lga 2011", "lga 1366", "lga 775", "am3", "am3+", "fm2",
+        "i7-2", "i7-3", "i7-4", "i5-2", "i5-3", "i5-4", "i3-2", "i3-3", "i3-4", "motherboard combo", "cooler", "fan", "bent pin", "bent pins", "missing pin", "missing pins", "delid", "delidded"
       ],
       "searches": [
-        {
-          "label": "Ryzen 7 5700X3D / 5800X3D",
-          "query": "(5700x3d,5800x3d)",
-          "must_match_any": ["5700x3d", "5800x3d"],
-          "market_value": 180,
-          "max_price": 152
-        },
-        {
-          "label": "Ryzen 7 7800X3D / 9800X3D",
-          "query": "(7800x3d,9800x3d)",
-          "must_match_any": ["7800x3d", "9800x3d"],
-          "market_value": 340,
-          "max_price": 290
-        },
-        {
-          "label": "Ryzen 5 5600 / 5600X / 7600 / 7600X",
-          "query": "ryzen (5600,5600x,7600,7600x)",
-          "must_match_any": ["5600", "5600x", "7600", "7600x"],
-          "excludes": ["5600g", "5600gt", "5600t"],
-          "market_value": 100,
-          "max_price": 80
-        },
-        {
-          "label": "Intel i5-12600K / 13600K / 14600K",
-          "query": "(12600k,13600k,14600k)",
-          "must_match_any": ["12600k", "13600k", "14600k"],
-          "market_value": 150,
-          "max_price": 125
-        },
-        {
-          "label": "Intel i7-12700K / 13700K / 14700K",
-          "query": "(12700k,13700k,14700k)",
-          "must_match_any": ["12700k", "13700k", "14700k"],
-          "market_value": 210,
-          "max_price": 175
-        }
+        { "label": "Ryzen 7 5700X3D / 5800X3D", "query": "(5700x3d,5800x3d)", "must_match_any": ["5700x3d", "5800x3d"], "market_value": 180, "max_price": 152 },
+        { "label": "Ryzen 7 7800X3D / 9800X3D", "query": "(7800x3d,9800x3d)", "must_match_any": ["7800x3d", "9800x3d"], "market_value": 340, "max_price": 290 },
+        { "label": "Ryzen 5 5600 / 5600X / 7600 / 7600X", "query": "ryzen (5600,5600x,7600,7600x)", "must_match_any": ["5600", "5600x", "7600", "7600x"], "excludes": ["5600g", "5600gt", "5600t"], "market_value": 100, "max_price": 80 },
+        { "label": "Intel i5-12600K / 13600K / 14600K", "query": "(12600k,13600k,14600k)", "must_match_any": ["12600k", "13600k", "14600k"], "market_value": 150, "max_price": 125 },
+        { "label": "Intel i7-12700K / 13700K / 14700K", "query": "(12700k,13700k,14700k)", "must_match_any": ["12700k", "13700k", "14700k"], "market_value": 210, "max_price": 175 }
+      ]
+    },
+    "motherboard": {
+      "webhook_env": "WEBHOOK_MOBO",
+      "ebay_category_id": "1244",
+      "excludes": [
+        "bent pin", "bent pins", "broken pin", "broken pins", "missing pin", "missing pins", "damaged pin", "damaged pins", "socket damage",
+        "no post", "no boot", "no display", "no video", "won't boot", "wont boot", "won't post", "wont post", "boot loop", "red light", "dram light", "cpu light", "vga light", "debug led",
+        "bios issue", "corrupt bios", "brick", "bricked", "io shield only", "i/o shield only", "antenna only", "dell", "hp", "lenovo", "acer", "oem", "proprietary",
+        "ddr3", "lga 1155", "lga 1150", "lga 1151", "lga 1200", "lga 2011", "am3", "am3+", "b350", "x370", "a320", "a520", "h610", "h810"
+      ],
+      "searches": [
+        { "label": "AMD B450 Motherboard (AM4)", "query": "b450 motherboard", "must_match_any": ["b450"], "excludes": ["b550", "x570", "b650", "b850"], "market_value": 55, "max_price": 45 },
+        { "label": "AMD B550 / X570 Motherboard (AM4)", "query": "(b550,x570) motherboard", "must_match_any": ["b550", "x570"], "excludes": ["b450", "b650", "b850", "x670", "x870"], "market_value": 85, "max_price": 68 },
+        { "label": "AMD AM5 Motherboard (B650 / B850 / X670 / X870)", "query": "(b650,b850,x670,x870) motherboard", "must_match_any": ["b650", "b850", "x670", "x870"], "excludes": ["b450", "b550", "x570"], "market_value": 135, "max_price": 108 },
+        { "label": "Intel LGA 1700 Motherboard (B660 / B760 / Z690 / Z790)", "query": "(b660,b760,z690,z790) motherboard", "must_match_any": ["b660", "b760", "z690", "z790"], "excludes": ["b860", "z890", "z590", "z490"], "market_value": 120, "max_price": 96 },
+        { "label": "Intel LGA 1851 Motherboard (B860 / Z890)", "query": "(b860,z890) motherboard", "must_match_any": ["b860", "z890"], "excludes": ["b660", "b760", "z690", "z790"], "market_value": 170, "max_price": 135 }
       ]
     },
     "gpu": {
       "webhook_env": "WEBHOOK_GPU",
       "ebay_category_id": "27386",
       "excludes": [
-        "1060 3gb",
-        "3gb",
-        "1050",
-        "1030",
-        "980",
-        "970",
-        "960",
-        "950",
-        "780",
-        "770",
-        "760",
-        "750",
-        "rx 570",
-        "rx 560",
-        "rx 550",
-        "rx 480",
-        "rx 470",
-        "rx 460",
-        "r9 ",
-        "r7 ",
-        "hd ",
-        "gt 7",
-        "gt 10",
-        "quadro",
-        "tesla",
-        "firepro",
-        "mining",
-        "cmp ",
-        "laptop",
-        "mxm",
-        "shroud",
-        "no die",
-        "no core",
-        "no vram",
-        "no memory",
-        "die only",
-        "chip only",
-        "gpu chip",
-        "core only",
-        "pcb only",
-        "board only",
-        "bare board",
-        "bare pcb",
-        "donor",
-        "artifact",
-        "artifacting",
-        "artifacts",
-        "error 43",
-        "code 43",
-        "no display",
-        "no video",
-        "no post",
-        "black screen",
-        "crashing",
-        "fans spin"
+        "1060 3gb", "3gb", "1050", "1030", "980", "970", "960", "950", "780", "770", "760", "750",
+        "rx 570", "rx 560", "rx 550", "rx 480", "rx 470", "rx 460", "r9 ", "r7 ", "hd ", "gt 7", "gt 10",
+        "quadro", "tesla", "firepro", "mining", "cmp ", "laptop", "mxm", "shroud",
+        "no die", "no core", "no vram", "no memory", "die only", "chip only", "gpu chip", "core only", "pcb only", "board only", "bare board", "bare pcb", "donor",
+        "artifact", "artifacting", "artifacts", "error 43", "code 43", "no display", "no video", "no post", "black screen", "crashing", "fans spin"
       ],
       "searches": [
-        {
-          "label": "GTX 1070 / 1080 / 1080 Ti",
-          "query": "(\"gtx 1070\",\"gtx 1080\")",
-          "must_match_any": ["1070", "1080"],
-          "market_value": 110,
-          "max_price": 88
-        },
-        {
-          "label": "RTX 2060 Super / 2070 / 2080",
-          "query": "(\"rtx 2060\",\"rtx 2070\",\"rtx 2080\")",
-          "must_match_any": ["2060", "2070", "2080"],
-          "market_value": 155,
-          "max_price": 128
-        },
-        {
-          "label": "RTX 3060 Ti / 3070 / 3080",
-          "query": "(\"3060 ti\",\"rtx 3070\",\"rtx 3080\")",
-          "must_match_any": ["3060 ti", "3060ti", "3070", "3080"],
-          "market_value": 235,
-          "max_price": 195
-        },
-        {
-          "label": "RTX 4070 / 4070 Super / 4080",
-          "query": "(\"rtx 4070\",\"rtx 4080\")",
-          "must_match_any": ["4070", "4080"],
-          "market_value": 440,
-          "max_price": 375
-        },
-        {
-          "label": "RX 6600 XT / 6700 XT / 6800",
-          "query": "(\"6600 xt\",\"6700 xt\",\"rx 6800\")",
-          "must_match_any": ["6600 xt", "6600xt", "6700 xt", "6700xt", "6800"],
-          "market_value": 190,
-          "max_price": 158
-        },
-        {
-          "label": "RX 7700 XT / 7800 XT / 7900 GRE",
-          "query": "(\"7700 xt\",\"7800 xt\",\"7900 gre\")",
-          "must_match_any": ["7700 xt", "7700xt", "7800 xt", "7800xt", "7900 gre"],
-          "market_value": 360,
-          "max_price": 305
-        }
+        { "label": "GTX 1070 / 1080 / 1080 Ti", "query": "(\"gtx 1070\",\"gtx 1080\")", "must_match_any": ["1070", "1080"], "market_value": 110, "max_price": 88 },
+        { "label": "RTX 2060 Super / 2070 / 2080", "query": "(\"rtx 2060\",\"rtx 2070\",\"rtx 2080\")", "must_match_any": ["2060", "2070", "2080"], "market_value": 155, "max_price": 128 },
+        { "label": "RTX 3060 Ti / 3070 / 3080", "query": "(\"3060 ti\",\"rtx 3070\",\"rtx 3080\")", "must_match_any": ["3060 ti", "3060ti", "3070", "3080"], "market_value": 235, "max_price": 195 },
+        { "label": "RTX 4070 / 4070 Super / 4080", "query": "(\"rtx 4070\",\"rtx 4080\")", "must_match_any": ["4070", "4080"], "market_value": 440, "max_price": 375 },
+        { "label": "RX 6600 XT / 6700 XT / 6800", "query": "(\"6600 xt\",\"6700 xt\",\"rx 6800\")", "must_match_any": ["6600 xt", "6600xt", "6700 xt", "6700xt", "6800"], "market_value": 190, "max_price": 158 },
+        { "label": "RX 7700 XT / 7800 XT / 7900 GRE", "query": "(\"7700 xt\",\"7800 xt\",\"7900 gre\")", "must_match_any": ["7700 xt", "7700xt", "7800 xt", "7800xt", "7900 gre"], "market_value": 360, "max_price": 305 }
       ]
     },
     "ssd": {
       "webhook_env": "WEBHOOK_SSD",
       "ebay_category_id": "175669",
       "excludes": [
-        "120gb",
-        "128gb",
-        "enclosure",
-        "adapter",
-        "hdd",
-        "hard drive",
-        "2230",
-        "2242",
-        "sata",
-        "locked",
-        "encrypted",
-        "low health"
+        "120gb", "128gb", "enclosure", "adapter", "hdd", "hard drive", "2230", "2242", "sata", "locked", "encrypted", "low health"
       ],
       "searches": [
-        {
-          "label": "256GB NVMe M.2 SSD",
-          "query": "(240gb,250gb,256gb) nvme ssd",
-          "must_match_any": ["240gb", "250gb", "256gb", "256 gb"],
-          "excludes": ["480gb", "500gb", "512gb", "1tb", "1 tb", "2tb", "2 tb", "4tb", "4 tb"],
-          "market_value": 20,
-          "max_price": 15
-        },
-        {
-          "label": "512GB NVMe M.2 SSD",
-          "query": "(480gb,500gb,512gb) nvme ssd",
-          "must_match_any": ["480gb", "500gb", "512gb", "512 gb"],
-          "excludes": ["240gb", "250gb", "256gb", "1tb", "1 tb", "2tb", "2 tb", "4tb", "4 tb"],
-          "market_value": 32,
-          "max_price": 24
-        },
-        {
-          "label": "1TB NVMe M.2 SSD",
-          "query": "1tb nvme ssd",
-          "must_match_any": ["1tb", "1 tb"],
-          "excludes": ["240gb", "250gb", "256gb", "480gb", "500gb", "512gb", "2tb", "2 tb", "4tb", "4 tb"],
-          "market_value": 55,
-          "max_price": 43
-        },
-        {
-          "label": "2TB NVMe M.2 SSD",
-          "query": "2tb nvme ssd",
-          "must_match_any": ["2tb", "2 tb"],
-          "excludes": ["240gb", "250gb", "256gb", "480gb", "500gb", "512gb", "1tb", "1 tb", "4tb", "4 tb"],
-          "market_value": 100,
-          "max_price": 80
-        },
-        {
-          "label": "4TB NVMe M.2 SSD",
-          "query": "4tb nvme ssd",
-          "must_match_any": ["4tb", "4 tb"],
-          "excludes": ["240gb", "250gb", "256gb", "480gb", "500gb", "512gb", "1tb", "1 tb", "2tb", "2 tb", "8tb", "8 tb"],
-          "market_value": 200,
-          "max_price": 165
-        }
+        { "label": "256GB NVMe M.2 SSD", "query": "(240gb,250gb,256gb) nvme ssd", "must_match_any": ["240gb", "250gb", "256gb", "256 gb"], "excludes": ["480gb", "500gb", "512gb", "1tb", "1 tb", "2tb", "2 tb", "4tb", "4 tb"], "market_value": 20, "max_price": 15 },
+        { "label": "512GB NVMe M.2 SSD", "query": "(480gb,500gb,512gb) nvme ssd", "must_match_any": ["480gb", "500gb", "512gb", "512 gb"], "excludes": ["240gb", "250gb", "256gb", "1tb", "1 tb", "2tb", "2 tb", "4tb", "4 tb"], "market_value": 32, "max_price": 24 },
+        { "label": "1TB NVMe M.2 SSD", "query": "1tb nvme ssd", "must_match_any": ["1tb", "1 tb"], "excludes": ["240gb", "250gb", "256gb", "480gb", "500gb", "512gb", "2tb", "2 tb", "4tb", "4 tb"], "market_value": 55, "max_price": 43 },
+        { "label": "2TB NVMe M.2 SSD", "query": "2tb nvme ssd", "must_match_any": ["2tb", "2 tb"], "excludes": ["240gb", "250gb", "256gb", "480gb", "500gb", "512gb", "1tb", "1 tb", "4tb", "4 tb"], "market_value": 100, "max_price": 80 },
+        { "label": "4TB NVMe M.2 SSD", "query": "4tb nvme ssd", "must_match_any": ["4tb", "4 tb"], "excludes": ["240gb", "250gb", "256gb", "480gb", "500gb", "512gb", "1tb", "1 tb", "2tb", "2 tb", "8tb", "8 tb"], "market_value": 200, "max_price": 165 }
       ]
     },
     "ram": {
       "webhook_env": "WEBHOOK_RAM",
       "ebay_category_id": "170083",
       "excludes": [
-        "ddr3",
-        "ddr2",
-        "sodimm",
-        "so-dimm",
-        "laptop",
-        "ecc",
-        "server",
-        "registered",
-        "4gb",
-        "8gb",
-        "16gb",
-        "dummy",
-        "light enhancement",
-        "enhancement kit"
+        "ddr3", "ddr2", "sodimm", "so-dimm", "laptop", "ecc", "server", "registered", "4gb", "8gb", "16gb", "dummy", "light enhancement", "enhancement kit"
       ],
       "searches": [
-        {
-          "label": "32GB DDR4 Desktop RAM (2x16GB)",
-          "query": "32gb ddr4 (3200,3600)",
-          "must_match_any": ["32gb", "32 gb"],
-          "excludes": ["64gb", "64 gb", "ddr5"],
-          "market_value": 50,
-          "max_price": 39
-        },
-        {
-          "label": "32GB DDR5 Desktop RAM (2x16GB)",
-          "query": "32gb ddr5 (5600,6000,6400)",
-          "must_match_any": ["32gb", "32 gb"],
-          "excludes": ["64gb", "64 gb", "ddr4"],
-          "market_value": 80,
-          "max_price": 65
-        },
-        {
-          "label": "64GB DDR5 Desktop RAM (2x32GB)",
-          "query": "64gb ddr5",
-          "must_match_any": ["64gb", "64 gb"],
-          "excludes": ["32gb", "32 gb", "ddr4"],
-          "market_value": 155,
-          "max_price": 128
-        }
+        { "label": "32GB DDR4 Desktop RAM (2x16GB)", "query": "32gb ddr4 (3200,3600)", "must_match_any": ["32gb", "32 gb"], "excludes": ["64gb", "64 gb", "ddr5"], "market_value": 50, "max_price": 39 },
+        { "label": "32GB DDR5 Desktop RAM (2x16GB)", "query": "32gb ddr5 (5600,6000,6400)", "must_match_any": ["32gb", "32 gb"], "excludes": ["64gb", "64 gb", "ddr4"], "market_value": 80, "max_price": 65 },
+        { "label": "64GB DDR5 Desktop RAM (2x32GB)", "query": "64gb ddr5", "must_match_any": ["64gb", "64 gb"], "excludes": ["32gb", "32 gb", "ddr4"], "market_value": 155, "max_price": 128 }
       ]
     },
     "psu": {
       "webhook_env": "WEBHOOK_PSU",
       "ebay_category_id": "42017",
       "excludes": [
-        "400w",
-        "450w",
-        "500w",
-        "550w",
-        "600w",
-        "650w",
-        "dell",
-        "hp",
-        "lenovo",
-        "proprietary",
-        "server",
-        "miner",
-        "no cables",
-        "missing cables"
+        "400w", "450w", "500w", "550w", "600w", "650w", "dell", "hp", "lenovo", "proprietary", "server", "miner", "no cables", "missing cables"
       ],
       "searches": [
-        {
-          "label": "750W / 850W 80+ Gold Modular PSU",
-          "query": "(750w,850w) gold modular psu",
-          "must_match_any": ["750w", "850w"],
-          "excludes": ["1000w", "1200w"],
-          "market_value": 78,
-          "max_price": 60
-        },
-        {
-          "label": "1000W+ 80+ Gold/Platinum PSU",
-          "query": "(1000w,1200w) gold modular psu",
-          "must_match_any": ["1000w", "1200w"],
-          "excludes": ["750w", "850w"],
-          "market_value": 120,
-          "max_price": 95
-        }
+        { "label": "750W / 850W 80+ Gold Modular PSU", "query": "(750w,850w) gold modular psu", "must_match_any": ["750w", "850w"], "excludes": ["1000w", "1200w"], "market_value": 78, "max_price": 60 },
+        { "label": "1000W+ 80+ Gold/Platinum PSU", "query": "(1000w,1200w) gold modular psu", "must_match_any": ["1000w", "1200w"], "excludes": ["750w", "850w"], "market_value": 120, "max_price": 95 }
       ]
     },
     "misc": {
       "webhook_env": "WEBHOOK_MISC",
       "ebay_category_id": "42014",
       "excludes": [
-        "glass panel only",
-        "side panel",
-        "front panel",
+        "glass panel only", "side panel", "front panel", "top panel", "screws", "dust filter", "manual", "riser cable", "bracket only", "shattered", "cracked", "dented", "missing glass", "no glass"
+      ],
+      "searches": [
+        { "label": "SFF / ITX Cases (NR200, FormD T1, Terra, A4-H2O, Meshroom)", "query": "(nr200,\"formd t1\",\"fractal terra\",\"a4-h2o\",\"meshroom s\")", "must_match_any": ["nr200", "formd t1", "terra", "a4-h2o", "meshroom"], "market_value": 95, "max_price": 68 },
+{ "label": "Premium Airflow Cases (Lian Li O11, Fractal North, Hyte Y60/Y70)", "query": "("o11 dynamic","fractal north","hyte y60","hyte y70")", "must_match_any": ["o11", "fractal north", "y60", "y70"], "market_value": 100, "max_price": 72 }
+]
+}
+}
+}
