@@ -1,20 +1,19 @@
+\import base64
 import json
 import os
-import random
-import re
 import time
 from datetime import datetime, timezone
-from urllib.parse import urlencode
-from bs4 import BeautifulSoup
-from curl_cffi import requests
+import requests
 
-PROXY_URL = os.environ.get("PROXY_URL")
+CLIENT_ID = os.environ.get("EBAY_CLIENT_ID")
+CLIENT_SECRET = os.environ.get("EBAY_CLIENT_SECRET")
 SEEN_FILE = "seen_items.json"
 CONFIG_FILE = "config.json"
 
-EBAY_BASE = "https://ebay.com"
-EBAY_SEARCH_PATH = "/sch/i.html"
-EBAY_ITEM_PATH = "/itm/"
+OAUTH_URL = "https://ebay.com"
+BROWSE_SEARCH_URL = "https://ebay.com"
+OAUTH_SCOPE = "https://ebay.com"
+
 
 def load_json(path, default):
     if not os.path.exists(path):
@@ -22,27 +21,32 @@ def load_json(path, default):
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
+
 def save_json(path, data):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
 
-def build_ebay_search_url(query):
-    params = {
-        "_nkw": query,
-        "LH_BIN": "1",       # Buy It Now only
-        "_sop": "10",        # Sort by Newly Listed
-        "LH_PrefLoc": "1",   # US Only
-    }
-    return f"{EBAY_BASE}{EBAY_SEARCH_PATH}?{urlencode(params)}"
 
-def parse_price(price_text):
-    if not price_text:
-        return None
-    first_part = price_text.split("to")[0]
-    match = re.search(r"[\d,]+\.\d{2}", first_part)
-    if match:
-        return float(match.group(0).replace(",", ""))
-    return None
+def get_ebay_token():
+    """Exchanges Client ID and Secret for a temporary OAuth Bearer token."""
+    if not CLIENT_ID or not CLIENT_SECRET:
+        raise RuntimeError("Missing EBAY_CLIENT_ID or EBAY_CLIENT_SECRET environment variables.")
+
+    creds = base64.b64encode(f"{CLIENT_ID}:{CLIENT_SECRET}".encode()).decode()
+    headers = {
+        "Authorization": f"Basic {creds}",
+        "Content-Type": "application/x-www-form-urlencoded",
+    }
+    data = {
+        "grant_type": "client_credentials",
+        "scope": OAUTH_SCOPE,
+    }
+
+    resp = requests.post(OAUTH_URL, headers=headers, data=data, timeout=15)
+    if resp.status_code != 200:
+        raise RuntimeError(f"OAuth failed ({resp.status_code}): {resp.text}")
+    return resp.json()["access_token"]
+
 
 def calculate_tier(total_price, market_value):
     """Grades a listing from S to F based on percentage saved vs. market value."""
@@ -60,6 +64,7 @@ def calculate_tier(total_price, market_value):
         return "D", "⚠️ D-TIER (Above Market)", 0xE67E22, discount_pct
     else:
         return "F", "❌ F-TIER (Overpriced)", 0xE74C3C, discount_pct
+
 
 def send_discord_alert(webhook_url, category_name, search_label, item, market_value):
     if not webhook_url:
@@ -131,82 +136,77 @@ def send_discord_alert(webhook_url, category_name, search_label, item, market_va
     if resp.status_code not in (200, 204):
         print(f"Discord error ({category_name}): {resp.status_code} {resp.text}", flush=True)
 
-def fetch_listings(url):
-    proxies = {"http": PROXY_URL, "https": PROXY_URL} if PROXY_URL else None
+
+def fetch_listings(token, query, max_price):
     headers = {
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-        "Accept-Language": "en-US,en;q=0.9",
-        "Referer": f"{EBAY_BASE}/",
+        "Authorization": f"Bearer {token}",
+        "X-EBAY-C-MARKETPLACE-ID": "EBAY_US",
+    }
+
+    filters = [
+        "buyingOptions:{FIXED_PRICE}",
+        "itemLocationCountry:US",
+        f"price:[..{int(max_price)}]",
+        "priceCurrency:USD",
+    ]
+
+    params = {
+        "q": query,
+        "filter": ",".join(filters),
+        "sort": "newlyListed",
+        "limit": 50,
     }
 
     try:
-        resp = requests.get(
-            url,
-            impersonate="chrome124",
-            headers=headers,
-            proxies=proxies,
-            timeout=30,
-        )
+        resp = requests.get(BROWSE_SEARCH_URL, headers=headers, params=params, timeout=20)
     except Exception as e:
-        print(f"Request failed for {url}: {e}", flush=True)
+        print(f"API request failed for '{query}': {e}", flush=True)
         return []
 
     if resp.status_code != 200:
-        print(f"HTTP {resp.status_code} for {url}", flush=True)
+        print(f"eBay API HTTP {resp.status_code} for '{query}': {resp.text}", flush=True)
         return []
 
-    html = resp.text
-    if "Pardon Our Interruption" in html or "Checking your browser" in html:
-        print("Bot detection triggered (CAPTCHA / Akamai block).", flush=True)
-        return []
-
-    soup = BeautifulSoup(html, "html.parser")
+    data = resp.json()
     results = []
 
-    for card in soup.select("li.s-item"):
-        link_el = card.select_one("a.s-item__link")
-        title_el = card.select_one(".s-item__title")
-        price_el = card.select_one(".s-item__price")
-        ship_el = card.select_one(".s-item__shipping, .s-item__freeXDays")
-        cond_el = card.select_one(".SECONDARY_INFO")
-        img_el = card.select_one(".s-item__image-wrapper img")
+    for summary in data.get("itemSummaries", []):
+        raw_id = summary.get("itemId", "")
+        item_id = raw_id.split("|")[1] if "|" in raw_id else raw_id
 
-        if not link_el or not title_el or not price_el:
+        price_info = summary.get("price", {})
+        if price_info.get("currency") != "USD":
             continue
+        base_price = float(price_info.get("value", 0))
 
-        title = title_el.get_text(strip=True)
-        if title.lower() == "shop on ebay":
-            continue
+        ship_options = summary.get("shippingOptions", [])
+        if ship_options:
+            ship_cost_obj = ship_options[0].get("shippingCost", {})
+            ship_cost = float(ship_cost_obj.get("value", 0.0))
+            ship_text = "Free shipping" if ship_cost == 0 else f"+${ship_cost:.2f} shipping"
+        else:
+            ship_cost = 0.0
+            ship_text = "Check listing"
 
-        raw_url = link_el.get("href", "")
-        id_match = re.search(r"/itm/(?:[^/]+/)?(\d+)", raw_url)
-        if not id_match:
-            continue
-        item_id = id_match.group(1)
-
-        base_price = parse_price(price_el.get_text(strip=True))
-        if base_price is None:
-            continue
-
-        ship_text = ship_el.get_text(strip=True) if ship_el else "Free shipping"
-        ship_cost = 0.0 if "free" in ship_text.lower() else (parse_price(ship_text) or 0.0)
-        condition = cond_el.get_text(strip=True) if cond_el else "Used / Listed"
+        image_url = summary.get("image", {}).get("imageUrl")
 
         results.append(
             {
                 "id": item_id,
-                "title": title,
-                "url": f"{EBAY_BASE}{EBAY_ITEM_PATH}{item_id}",
+                "title": summary.get("title", ""),
+                "url": f"https://ebay.com{item_id}",
                 "total_price": base_price + ship_cost,
                 "shipping_text": ship_text,
-                "condition": condition,
-                "image": img_el.get("src") if img_el else None,
+                "condition": summary.get("condition", "Used / Listed"),
+                "image": image_url,
             }
         )
 
     return results
 
+
 def main():
+    token = get_ebay_token()
     config = load_json(CONFIG_FILE, {})
     seen_ids = load_json(SEEN_FILE, [])
     seen_set = set(seen_ids)
@@ -221,11 +221,10 @@ def main():
             label = search["label"]
             max_price = float(search["max_price"])
             market_value = float(search["market_value"])
-            search_url = build_ebay_search_url(search["query"])
 
             print(f"[{cat_key.upper()}] Scanning {label} (max ${max_price:.2f})...", flush=True)
 
-            listings = fetch_listings(search_url)
+            listings = fetch_listings(token, search["query"], max_price)
             print(f"  Found {len(listings)} listings.", flush=True)
 
             for item in listings:
@@ -244,12 +243,13 @@ def main():
                     print(f"  [{tier_letter}-TIER] {item['title']} - ${item['total_price']:.2f}", flush=True)
                     send_discord_alert(webhook_url, cat_key, label, item, market_value)
                     total_posted += 1
-                    time.sleep(1.5)
+                    time.sleep(1.0)
 
-            time.sleep(random.uniform(3.5, 7.0))
+            time.sleep(0.5)
 
     save_json(SEEN_FILE, seen_ids[-8000:])
     print(f"Run complete. Posted {total_posted} deals.", flush=True)
+
 
 if __name__ == "__main__":
     main()
