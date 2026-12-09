@@ -1,4 +1,4 @@
-\import base64
+import base64
 import json
 import os
 import time
@@ -10,9 +10,11 @@ CLIENT_SECRET = os.environ.get("EBAY_CLIENT_SECRET")
 SEEN_FILE = "seen_items.json"
 CONFIG_FILE = "config.json"
 
-OAUTH_URL = "https://ebay.com"
-BROWSE_SEARCH_URL = "https://ebay.com"
-OAUTH_SCOPE = "https://ebay.com"
+API_HOST = "api." + "ebay.com"
+WEB_HOST = "www." + "ebay.com"
+OAUTH_URL = f"https://{API_HOST}/identity/v1/oauth2/token"
+BROWSE_SEARCH_URL = f"https://{API_HOST}/buy/browse/v1/item_summary/search"
+OAUTH_SCOPE = f"https://{API_HOST}/oauth/api_scope"
 
 
 def load_json(path, default):
@@ -28,7 +30,6 @@ def save_json(path, data):
 
 
 def get_ebay_token():
-    """Exchanges Client ID and Secret for a temporary OAuth Bearer token."""
     if not CLIENT_ID or not CLIENT_SECRET:
         raise RuntimeError("Missing EBAY_CLIENT_ID or EBAY_CLIENT_SECRET environment variables.")
 
@@ -49,7 +50,6 @@ def get_ebay_token():
 
 
 def calculate_tier(total_price, market_value):
-    """Grades a listing from S to F based on percentage saved vs. market value."""
     discount_pct = ((market_value - total_price) / market_value) * 100
 
     if discount_pct >= 30:
@@ -194,7 +194,7 @@ def fetch_listings(token, query, max_price):
             {
                 "id": item_id,
                 "title": summary.get("title", ""),
-                "url": f"https://ebay.com{item_id}",
+                "url": f"https://{WEB_HOST}/itm/{item_id}",
                 "total_price": base_price + ship_cost,
                 "shipping_text": ship_text,
                 "condition": summary.get("condition", "Used / Listed"),
