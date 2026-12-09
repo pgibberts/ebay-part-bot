@@ -54,11 +54,12 @@
         { "label": "4TB NVMe M.2 SSD", "query": "4tb nvme", "must_match_any": ["4tb", "4 tb"], "excludes": ["240gb", "250gb", "256gb", "480gb", "500gb", "512gb", "1tb", "1 tb", "2tb", "2 tb", "8tb", "8 tb"], "market_value": 240, "max_price": 220 }
       ]
     },
-    "ram": {
+   "ram": {
       "webhook_env": "WEBHOOK_RAM",
-      "excludes": ["ddr3", "ddr2", "sodimm", "so-dimm", "laptop", "notebook", "mac", "ecc", "server", "registered", "rdimm", "lrdimm", "4gb", "8gb", "dummy", "light enhancement", "enhancement kit"],
+      "ebay_category_id": "170083",
+      "excludes": ["ddr3", "ddr2", "sodimm", "so-dimm", "laptop", "notebook", "mac", "ecc", "server", "registered", "rdimm", "lrdimm", "4gb", "8gb", "dummy", "light enhancement", "enhancement kit", "charger", "ac adapter", "power adapter", "power supply", "power cord", "for dell", "for hp", "for lenovo", "for asus", "for acer"],
       "searches": [
-        { "label": "16GB DDR4 Desktop RAM (2x8GB)", "query": "16gb ddr4 desktop", "must_match_any": ["16gb", "16 gb"], "excludes": ["32gb", "32 gb", "64gb", "ddr5"], "market_value": 34, "max_price": 30 },
+        { "label": "16GB DDR4 Desktop RAM (2x8GB)", "query": "16gb ddr4", "must_match_any": ["16gb", "16 gb"], "excludes": ["32gb", "32 gb", "64gb", "ddr5"], "market_value": 34, "max_price": 30 },
         { "label": "32GB DDR4 Desktop RAM (2x16GB)", "query": "32gb ddr4", "must_match_any": ["32gb", "32 gb"], "excludes": ["16gb", "64gb", "64 gb", "ddr5"], "market_value": 60, "max_price": 55 },
         { "label": "32GB DDR5 Desktop RAM (2x16GB)", "query": "32gb ddr5", "must_match_any": ["32gb", "32 gb"], "excludes": ["16gb", "64gb", "64 gb", "ddr4"], "market_value": 98, "max_price": 90 },
         { "label": "64GB DDR5 Desktop RAM (2x32GB)", "query": "64gb ddr5", "must_match_any": ["64gb", "64 gb"], "excludes": ["16gb", "32gb", "32 gb", "ddr4"], "market_value": 185, "max_price": 170 }
