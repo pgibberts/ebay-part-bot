@@ -1,317 +1,271 @@
-{
-  "global_excludes": [
-    "box only",
-    "empty box",
-    "broken",
-    "for parts",
-    "not working",
-    "read description",
-    "fan replacement",
-    "replacement fan",
-    "heatsink",
-    "heat sink",
-    "waterblock",
-    "water block",
-    "cooler only",
-    "stock cooler",
-    "cpu cooler",
-    "cooling fan",
-    "fan only",
-    "wraith",
-    "stealth",
-    "spire",
-    "prism",
-    "laminar",
-    "backplate",
-    "bracket",
-    "retention",
-    "cable only",
-    "dead",
-    "untested",
-    "as is",
-    "no cpu",
-    "no gpu",
-    "no ram",
-    "sticker",
-    "badge",
-    "manual"
-  ],
-  "categories": {
-    "cpu": {
-      "webhook_env": "WEBHOOK_CPU",
-      "ebay_category_id": "164",
-      "excludes": [
-        "xeon",
-        "opteron",
-        "pentium",
-        "celeron",
-        "athlon",
-        "phenom",
-        "fx-",
-        "lga 1155",
-        "lga 1150",
-        "lga 2011",
-        "lga 1366",
-        "lga 775",
-        "am3",
-        "am3+",
-        "fm2",
-        "i7-2",
-        "i7-3",
-        "i7-4",
-        "i5-2",
-        "i5-3",
-        "i5-4",
-        "i3-2",
-        "i3-3",
-        "i3-4",
-        "motherboard combo",
-        "cooler",
-        "fan",
-        "tray only"
-      ],
-      "searches": [
-        {
-          "label": "Ryzen 7 5700X3D / 5800X3D",
-          "query": "(5700x3d,5800x3d)",
-          "market_value": 180,
-          "max_price": 155
-        },
-        {
-          "label": "Ryzen 7 7800X3D / 9800X3D",
-          "query": "(7800x3d,9800x3d)",
-          "market_value": 340,
-          "max_price": 295
-        },
-        {
-          "label": "Ryzen 5 5600 / 5600X / 7600 / 7600X",
-          "query": "ryzen (5600,5600x,7600,7600x)",
-          "market_value": 100,
-          "max_price": 82
-        },
-        {
-          "label": "Intel i5-12600K / 13600K / 14600K",
-          "query": "(12600k,13600k,14600k)",
-          "market_value": 150,
-          "max_price": 128
-        },
-        {
-          "label": "Intel i7-12700K / 13700K / 14700K",
-          "query": "(12700k,13700k,14700k)",
-          "market_value": 210,
-          "max_price": 180
-        }
-      ]
-    },
-    "gpu": {
-      "webhook_env": "WEBHOOK_GPU",
-      "ebay_category_id": "27386",
-      "excludes": [
-        "1060 3gb",
-        "3gb",
-        "1050",
-        "1030",
-        "980",
-        "970",
-        "960",
-        "950",
-        "780",
-        "770",
-        "760",
-        "750",
-        "rx 570",
-        "rx 560",
-        "rx 550",
-        "rx 480",
-        "rx 470",
-        "rx 460",
-        "r9 ",
-        "r7 ",
-        "hd ",
-        "gt 7",
-        "gt 10",
-        "quadro",
-        "tesla",
-        "firepro",
-        "mining",
-        "cmp ",
-        "laptop",
-        "mxm",
-        "shroud"
-      ],
-      "searches": [
-        {
-          "label": "GTX 1070 / 1080 / 1080 Ti",
-          "query": "(\"gtx 1070\",\"gtx 1080\")",
-          "market_value": 110,
-          "max_price": 90
-        },
-        {
-          "label": "RTX 2060 Super / 2070 / 2080",
-          "query": "(\"rtx 2060\",\"rtx 2070\",\"rtx 2080\")",
-          "market_value": 155,
-          "max_price": 130
-        },
-        {
-          "label": "RTX 3060 Ti / 3070 / 3080",
-          "query": "(\"3060 ti\",\"rtx 3070\",\"rtx 3080\")",
-          "market_value": 235,
-          "max_price": 200
-        },
-        {
-          "label": "RTX 4070 / 4070 Super / 4080",
-          "query": "(\"rtx 4070\",\"rtx 4080\")",
-          "market_value": 440,
-          "max_price": 380
-        },
-        {
-          "label": "RX 6600 XT / 6700 XT / 6800",
-          "query": "(\"6600 xt\",\"6700 xt\",\"rx 6800\")",
-          "market_value": 190,
-          "max_price": 160
-        },
-        {
-          "label": "RX 7700 XT / 7800 XT / 7900 GRE",
-          "query": "(\"7700 xt\",\"7800 xt\",\"7900 gre\")",
-          "market_value": 360,
-          "max_price": 310
-        }
-      ]
-    },
-    "ssd": {
-      "webhook_env": "WEBHOOK_SSD",
-      "ebay_category_id": "175669",
-      "excludes": [
-        "120gb",
-        "128gb",
-        "240gb",
-        "256gb",
-        "500gb",
-        "512gb",
-        "enclosure",
-        "adapter",
-        "hdd",
-        "hard drive",
-        "2230",
-        "2242",
-        "sata"
-      ],
-      "searches": [
-        {
-          "label": "1TB NVMe M.2 SSD",
-          "query": "1tb nvme ssd",
-          "market_value": 55,
-          "max_price": 44
-        },
-        {
-          "label": "2TB NVMe M.2 SSD",
-          "query": "2tb nvme ssd",
-          "market_value": 100,
-          "max_price": 82
-        },
-        {
-          "label": "4TB NVMe M.2 SSD",
-          "query": "4tb nvme ssd",
-          "market_value": 200,
-          "max_price": 168
-        }
-      ]
-    },
-    "ram": {
-      "webhook_env": "WEBHOOK_RAM",
-      "ebay_category_id": "170083",
-      "excludes": [
-        "ddr3",
-        "ddr2",
-        "sodimm",
-        "so-dimm",
-        "laptop",
-        "ecc",
-        "server",
-        "registered",
-        "4gb",
-        "8gb",
-        "16gb"
-      ],
-      "searches": [
-        {
-          "label": "32GB DDR4 Desktop RAM (2x16GB)",
-          "query": "32gb ddr4 (3200,3600)",
-          "market_value": 50,
-          "max_price": 40
-        },
-        {
-          "label": "32GB DDR5 Desktop RAM (2x16GB)",
-          "query": "32gb ddr5 (5600,6000,6400)",
-          "market_value": 80,
-          "max_price": 66
-        },
-        {
-          "label": "64GB DDR5 Desktop RAM (2x32GB)",
-          "query": "64gb ddr5",
-          "market_value": 155,
-          "max_price": 130
-        }
-      ]
-    },
-    "psu": {
-      "webhook_env": "WEBHOOK_PSU",
-      "ebay_category_id": "42017",
-      "excludes": [
-        "400w",
-        "450w",
-        "500w",
-        "550w",
-        "600w",
-        "650w",
-        "dell",
-        "hp",
-        "lenovo",
-        "proprietary",
-        "server",
-        "miner",
-        "no cables"
-      ],
-      "searches": [
-        {
-          "label": "750W / 850W 80+ Gold Modular PSU",
-          "query": "(750w,850w) gold modular psu",
-          "market_value": 78,
-          "max_price": 62
-        },
-        {
-          "label": "1000W+ 80+ Gold/Platinum PSU",
-          "query": "(1000w,1200w) gold modular psu",
-          "market_value": 120,
-          "max_price": 98
-        }
-      ]
-    },
-    "misc": {
-      "webhook_env": "WEBHOOK_MISC",
-      "ebay_category_id": "42014",
-      "excludes": [
-        "glass panel only",
-        "side panel",
-        "screws",
-        "dust filter",
-        "manual",
-        "riser cable only"
-      ],
-      "searches": [
-        {
-          "label": "SFF / ITX Cases (NR200, FormD T1, Terra, A4-H2O, Meshroom)",
-          "query": "(nr200,\"formd t1\",\"fractal terra\",\"a4-h2o\",\"meshroom s\")",
-          "market_value": 95,
-          "max_price": 76
-        },
-        {
-          "label": "Premium Airflow Cases (Lian Li O11, Fractal North, Hyte Y60/Y70)",
-          "query": "(\"o11 dynamic\",\"fractal north\",\"hyte y60\",\"hyte y70\")",
-          "market_value": 100,
-          "max_price": 80
-        }
-      ]
+import base64
+import json
+import os
+import time
+from datetime import datetime, timezone
+import requests
+
+CLIENT_ID = os.environ.get("EBAY_CLIENT_ID", "").strip()
+CLIENT_SECRET = os.environ.get("EBAY_CLIENT_SECRET", "").strip()
+SEEN_FILE = "seen_items.json"
+CONFIG_FILE = "config.json"
+
+API_HOST = "api." + "ebay.com"
+WEB_HOST = "www." + "ebay.com"
+OAUTH_URL = f"https://{API_HOST}/identity/v1/oauth2/token"
+BROWSE_SEARCH_URL = f"https://{API_HOST}/buy/browse/v1/item_summary/search"
+OAUTH_SCOPE = f"https://{API_HOST}/oauth/api_scope"
+
+
+def load_json(path, default):
+    if not os.path.exists(path):
+        return default
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_json(path, data):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+
+
+def get_ebay_token():
+    if not CLIENT_ID or not CLIENT_SECRET:
+        raise RuntimeError("Missing EBAY_CLIENT_ID or EBAY_CLIENT_SECRET environment variables.")
+
+    creds = base64.b64encode(f"{CLIENT_ID}:{CLIENT_SECRET}".encode()).decode()
+    headers = {
+        "Authorization": f"Basic {creds}",
+        "Content-Type": "application/x-www-form-urlencoded",
     }
-  }
-}
+    data = {
+        "grant_type": "client_credentials",
+        "scope": OAUTH_SCOPE,
+    }
+
+    resp = requests.post(OAUTH_URL, headers=headers, data=data, timeout=15)
+    if resp.status_code != 200:
+        raise RuntimeError(f"OAuth failed ({resp.status_code}): {resp.text}")
+    return resp.json()["access_token"]
+
+
+def calculate_tier(total_price, market_value):
+    """Rates deals from S to F. Only S, A, and B tiers are worth alerting."""
+    discount_pct = ((market_value - total_price) / market_value) * 100
+
+    if discount_pct >= 30:
+        return "S", "🏆 S-TIER (Insane Snipe)", 0xFFD700, discount_pct
+    elif discount_pct >= 20:
+        return "A", "🔥 A-TIER (Great Deal)", 0x2ECC71, discount_pct
+    elif discount_pct >= 12:
+        return "B", "✅ B-TIER (Good Deal)", 0x3498DB, discount_pct
+    elif discount_pct >= 0:
+        return "C", "⚖️ C-TIER (Mid / Fair Value)", 0x95A5A6, discount_pct
+    elif discount_pct >= -15:
+        return "D", "⚠️ D-TIER (Above Market)", 0xE67E22, discount_pct
+    else:
+        return "F", "❌ F-TIER (Overpriced)", 0xE74C3C, discount_pct
+
+
+def send_discord_alert(webhook_url, category_name, search_label, item, market_value):
+    if not webhook_url:
+        print(f"Missing webhook secret for {category_name}", flush=True)
+        return
+
+    tier_letter, tier_badge, embed_color, discount_pct = calculate_tier(
+        item["total_price"], market_value
+    )
+
+    savings_text = f"**{discount_pct:.0f}% OFF** (${market_value - item['total_price']:.2f} saved)"
+
+    payload = {
+        "username": f"eBay Deal Radar • {category_name.upper()}",
+        "embeds": [
+            {
+                "author": {
+                    "name": f"{tier_badge}  •  {search_label}"
+                },
+                "title": item["title"][:250],
+                "url": item["url"],
+                "color": embed_color,
+                "fields": [
+                    {
+                        "name": "💵 Total (w/ Ship)",
+                        "value": f"**${item['total_price']:.2f}**",
+                        "inline": True,
+                    },
+                    {
+                        "name": "📊 Est. Market",
+                        "value": f"~~${market_value:.2f}~~",
+                        "inline": True,
+                    },
+                    {
+                        "name": "🏷️ Value Score",
+                        "value": savings_text,
+                        "inline": True,
+                    },
+                    {
+                        "name": "📦 US Shipping",
+                        "value": item["shipping_text"],
+                        "inline": True,
+                    },
+                    {
+                        "name": "📋 Condition",
+                        "value": item["condition"],
+                        "inline": True,
+                    },
+                    {
+                        "name": "🔗 Quick Action",
+                        "value": f"[Buy on eBay]({item['url']})",
+                        "inline": True,
+                    },
+                ],
+                "thumbnail": {"url": item["image"]} if item["image"] else {},
+                "footer": {
+                    "text": f"Tier {tier_letter} • Item ID: {item['id']}"
+                },
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+        ],
+    }
+
+    resp = requests.post(webhook_url, json=payload, timeout=15)
+    if resp.status_code not in (200, 204):
+        print(f"Discord error ({category_name}): {resp.status_code} {resp.text}", flush=True)
+
+
+def fetch_listings(token, query, max_price, category_id=None):
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "X-EBAY-C-MARKETPLACE-ID": "EBAY_US",
+        "X-EBAY-C-ENDUSERCTX": "contextualLocation=country=US,zip=10001",
+    }
+
+    filters = [
+        "buyingOptions:{FIXED_PRICE}",
+        "itemLocationCountry:US",
+        "deliveryCountry:US",
+        f"price:[..{int(max_price)}]",
+        "priceCurrency:USD",
+        "conditions:{NEW|OPEN_BOX|CERTIFIED_REFURBISHED|EXCELLENT_REFURBISHED|VERY_GOOD_REFURBISHED|GOOD_REFURBISHED|SELLER_REFURBISHED|USED}",
+    ]
+
+    params = {
+        "q": query,
+        "filter": ",".join(filters),
+        "sort": "newlyListed",
+        "limit": 50,
+    }
+    if category_id:
+        params["category_ids"] = str(category_id)
+
+    try:
+        resp = requests.get(BROWSE_SEARCH_URL, headers=headers, params=params, timeout=20)
+    except Exception as e:
+        print(f"API request failed for '{query}': {e}", flush=True)
+        return []
+
+    if resp.status_code != 200:
+        print(f"eBay API HTTP {resp.status_code} for '{query}': {resp.text}", flush=True)
+        return []
+
+    data = resp.json()
+    results = []
+
+    for summary in data.get("itemSummaries", []):
+        raw_id = summary.get("itemId", "")
+        item_id = raw_id.split("|")[1] if "|" in raw_id else raw_id
+
+        price_info = summary.get("price", {})
+        if price_info.get("currency") != "USD":
+            continue
+        base_price = float(price_info.get("value", 0))
+
+        # Strictly require valid US shipping options (excludes local pickup / uncalculated shipping)
+        ship_options = summary.get("shippingOptions", [])
+        if not ship_options:
+            continue
+
+        valid_ship_cost = None
+        for opt in ship_options:
+            if opt.get("shippingCostType") == "FIXED":
+                cost_obj = opt.get("shippingCost", {})
+                if cost_obj.get("currency") == "USD" and "value" in cost_obj:
+                    valid_ship_cost = float(cost_obj["value"])
+                    break
+
+        if valid_ship_cost is None:
+            continue
+
+        ship_text = "Free US shipping" if valid_ship_cost == 0 else f"+${valid_ship_cost:.2f} US shipping"
+        image_url = summary.get("image", {}).get("imageUrl")
+
+        results.append(
+            {
+                "id": item_id,
+                "title": summary.get("title", ""),
+                "url": f"https://{WEB_HOST}/itm/{item_id}",
+                "total_price": base_price + valid_ship_cost,
+                "shipping_text": ship_text,
+                "condition": summary.get("condition", "Used"),
+                "image": image_url,
+            }
+        )
+
+    return results
+
+
+def main():
+    token = get_ebay_token()
+    config = load_json(CONFIG_FILE, {})
+    seen_ids = load_json(SEEN_FILE, [])
+    seen_set = set(seen_ids)
+    global_excludes = [kw.lower() for kw in config.get("global_excludes", [])]
+    total_posted = 0
+
+    for cat_key, cat_data in config.get("categories", {}).items():
+        webhook_url = os.environ.get(cat_data["webhook_env"], "").strip()
+        cat_excludes = global_excludes + [kw.lower() for kw in cat_data.get("excludes", [])]
+        category_id = cat_data.get("ebay_category_id")
+
+        for search in cat_data.get("searches", []):
+            label = search["label"]
+            max_price = float(search["max_price"])
+            market_value = float(search["market_value"])
+
+            print(f"[{cat_key.upper()}] Scanning {label} (max ${max_price:.2f})...", flush=True)
+
+            listings = fetch_listings(token, search["query"], max_price, category_id)
+            print(f"  Found {len(listings)} valid US-shipped listings.", flush=True)
+
+            for item in listings:
+                if item["id"] in seen_set:
+                    continue
+
+                seen_set.add(item["id"])
+                seen_ids.append(item["id"])
+
+                title_lower = item["title"].lower()
+                if any(bad in title_lower for bad in cat_excludes):
+                    continue
+
+                # Check total price (item + US shipping) against max_price
+                if item["total_price"] <= max_price:
+                    tier_letter, _, _, _ = calculate_tier(item["total_price"], market_value)
+                    # Only alert on S, A, or B tier deals (skip mid/C-tier deals)
+                    if tier_letter not in ("S", "A", "B"):
+                        continue
+
+                    print(f"  [{tier_letter}-TIER] {item['title']} - ${item['total_price']:.2f}", flush=True)
+                    send_discord_alert(webhook_url, cat_key, label, item, market_value)
+                    total_posted += 1
+                    time.sleep(1.0)
+
+            time.sleep(0.5)
+
+    save_json(SEEN_FILE, seen_ids[-8000:])
+    print(f"Run complete. Posted {total_posted} deals.", flush=True)
+
+
+if __name__ == "__main__":
+    main()
