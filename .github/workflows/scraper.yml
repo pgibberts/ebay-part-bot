@@ -23,13 +23,14 @@ jobs:
 
       - name: Run eBay scraper
         env:
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
           WEBHOOK_CPU: ${{ secrets.WEBHOOK_CPU }}
           WEBHOOK_GPU: ${{ secrets.WEBHOOK_GPU }}
           WEBHOOK_SSD: ${{ secrets.WEBHOOK_SSD }}
           WEBHOOK_RAM: ${{ secrets.WEBHOOK_RAM }}
           WEBHOOK_PSU: ${{ secrets.WEBHOOK_PSU }}
           WEBHOOK_MISC: ${{ secrets.WEBHOOK_MISC }}
-          PROXY_URL: ${{ secrets.PROXY_URL }}
         run: python bot.py
 
       - name: Commit updated seen_items.json
