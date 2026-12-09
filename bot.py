@@ -16,7 +16,6 @@ OAUTH_URL = f"https://{API_HOST}/identity/v1/oauth2/token"
 BROWSE_SEARCH_URL = f"https://{API_HOST}/buy/browse/v1/item_summary/search"
 OAUTH_SCOPE = f"https://{API_HOST}/oauth/api_scope"
 
-# eBay Condition IDs for working items only (7000 = For parts or not working is excluded)
 WORKING_CONDITION_IDS = {"1000", "1500", "2000", "2010", "2020", "2030", "2500", "3000"}
 
 def load_json(path, default):
@@ -49,7 +48,7 @@ def get_ebay_token():
     return resp.json()["access_token"]
 
 def calculate_tier(total_price, market_value):
-    """Rates deals from S to F. Alerts on S, A, B, and C tiers."""
+    """Rates deals from S to F. C-tier requires at least 6% off market value."""
     discount_pct = ((market_value - total_price) / market_value) * 100
 
     if discount_pct >= 30:
@@ -58,10 +57,10 @@ def calculate_tier(total_price, market_value):
         return "A", "🔥 A-TIER (Great Deal)", 0x2ECC71, discount_pct
     elif discount_pct >= 12:
         return "B", "✅ B-TIER (Good Deal)", 0x3498DB, discount_pct
-    elif discount_pct >= 0:
-        return "C", "⚖️ C-TIER (Fair / Clean Price)", 0x95A5A6, discount_pct
-    elif discount_pct >= -15:
-        return "D", "⚠️ D-TIER (Above Market)", 0xE67E22, discount_pct
+    elif discount_pct >= 6:
+        return "C", "⚖️ C-TIER (Decent Value)", 0x95A5A6, discount_pct
+    elif discount_pct >= -10:
+        return "D", "⚠️ D-TIER (Near/Above Market)", 0xE67E22, discount_pct
     else:
         return "F", "❌ F-TIER (Overpriced)", 0xE74C3C, discount_pct
 
