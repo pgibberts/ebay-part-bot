@@ -16,6 +16,8 @@ OAUTH_URL = f"https://{API_HOST}/identity/v1/oauth2/token"
 BROWSE_SEARCH_URL = f"https://{API_HOST}/buy/browse/v1/item_summary/search"
 OAUTH_SCOPE = f"https://{API_HOST}/oauth/api_scope"
 
+# eBay Condition IDs for working items only (7000 = For parts or not working is excluded)
+WORKING_CONDITION_IDS = {"1000", "1500", "2000", "2010", "2020", "2030", "2500", "3000"}
 
 def load_json(path, default):
     if not os.path.exists(path):
@@ -23,11 +25,9 @@ def load_json(path, default):
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
-
 def save_json(path, data):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
-
 
 def get_ebay_token():
     if not CLIENT_ID or not CLIENT_SECRET:
@@ -48,9 +48,8 @@ def get_ebay_token():
         raise RuntimeError(f"OAuth failed ({resp.status_code}): {resp.text}")
     return resp.json()["access_token"]
 
-
 def calculate_tier(total_price, market_value):
-    """Rates deals from S to F. Only S, A, and B tiers are worth alerting."""
+    """Rates deals from S to F. Alerts on S, A, B, and C tiers."""
     discount_pct = ((market_value - total_price) / market_value) * 100
 
     if discount_pct >= 30:
@@ -60,12 +59,11 @@ def calculate_tier(total_price, market_value):
     elif discount_pct >= 12:
         return "B", "✅ B-TIER (Good Deal)", 0x3498DB, discount_pct
     elif discount_pct >= 0:
-        return "C", "⚖️ C-TIER (Mid / Fair Value)", 0x95A5A6, discount_pct
+        return "C", "⚖️ C-TIER (Fair / Clean Price)", 0x95A5A6, discount_pct
     elif discount_pct >= -15:
         return "D", "⚠️ D-TIER (Above Market)", 0xE67E22, discount_pct
     else:
         return "F", "❌ F-TIER (Overpriced)", 0xE74C3C, discount_pct
-
 
 def send_discord_alert(webhook_url, category_name, search_label, item, market_value):
     if not webhook_url:
@@ -132,8 +130,6 @@ def send_discord_alert(webhook_url, category_name, search_label, item, market_va
     resp = requests.post(webhook_url, json=payload, timeout=15)
     if resp.status_code not in (200, 204):
         print(f"Discord error ({category_name}): {resp.status_code} {resp.text}", flush=True)
-
-
 def fetch_listings(token, query, max_price, category_id=None):
     headers = {
         "Authorization": f"Bearer {token}",
@@ -141,13 +137,14 @@ def fetch_listings(token, query, max_price, category_id=None):
         "X-EBAY-C-ENDUSERCTX": "contextualLocation=country=US,zip=10001",
     }
 
+    cond_ids_str = "|".join(sorted(WORKING_CONDITION_IDS))
     filters = [
         "buyingOptions:{FIXED_PRICE}",
         "itemLocationCountry:US",
         "deliveryCountry:US",
         f"price:[..{int(max_price)}]",
         "priceCurrency:USD",
-        "conditions:{NEW|OPEN_BOX|CERTIFIED_REFURBISHED|EXCELLENT_REFURBISHED|VERY_GOOD_REFURBISHED|GOOD_REFURBISHED|SELLER_REFURBISHED|USED}",
+        f"conditionIds:{{{cond_ids_str}}}",
     ]
 
     params = {
@@ -176,12 +173,21 @@ def fetch_listings(token, query, max_price, category_id=None):
         raw_id = summary.get("itemId", "")
         item_id = raw_id.split("|")[1] if "|" in raw_id else raw_id
 
+        if summary.get("itemGroupType") == "SELLER_DEFINED_VARIATIONS":
+            continue
+
+        cond_id = str(summary.get("conditionId", ""))
+        cond_label = summary.get("condition", "Used")
+        if cond_id and cond_id not in WORKING_CONDITION_IDS:
+            continue
+        if "parts" in cond_label.lower() or "not working" in cond_label.lower():
+            continue
+
         price_info = summary.get("price", {})
         if price_info.get("currency") != "USD":
             continue
         base_price = float(price_info.get("value", 0))
 
-        # Strictly require valid US shipping options (excludes local pickup / uncalculated shipping)
         ship_options = summary.get("shippingOptions", [])
         if not ship_options:
             continue
@@ -207,13 +213,12 @@ def fetch_listings(token, query, max_price, category_id=None):
                 "url": f"https://{WEB_HOST}/itm/{item_id}",
                 "total_price": base_price + valid_ship_cost,
                 "shipping_text": ship_text,
-                "condition": summary.get("condition", "Used"),
+                "condition": cond_label,
                 "image": image_url,
             }
         )
 
     return results
-
 
 def main():
     token = get_ebay_token()
@@ -232,28 +237,32 @@ def main():
             label = search["label"]
             max_price = float(search["max_price"])
             market_value = float(search["market_value"])
+            must_match_any = [kw.lower() for kw in search.get("must_match_any", [])]
+            search_excludes = cat_excludes + [kw.lower() for kw in search.get("excludes", [])]
 
             print(f"[{cat_key.upper()}] Scanning {label} (max ${max_price:.2f})...", flush=True)
 
             listings = fetch_listings(token, search["query"], max_price, category_id)
-            print(f"  Found {len(listings)} valid US-shipped listings.", flush=True)
+            print(f"  Found {len(listings)} working US-shipped listings.", flush=True)
 
             for item in listings:
                 if item["id"] in seen_set:
                     continue
 
+                title_lower = item["title"].lower()
+
+                if must_match_any and not any(req in title_lower for req in must_match_any):
+                    continue
+
+                if any(bad in title_lower for bad in search_excludes):
+                    continue
+
                 seen_set.add(item["id"])
                 seen_ids.append(item["id"])
 
-                title_lower = item["title"].lower()
-                if any(bad in title_lower for bad in cat_excludes):
-                    continue
-
-                # Check total price (item + US shipping) against max_price
                 if item["total_price"] <= max_price:
                     tier_letter, _, _, _ = calculate_tier(item["total_price"], market_value)
-                    # Only alert on S, A, or B tier deals (skip mid/C-tier deals)
-                    if tier_letter not in ("S", "A", "B"):
+                    if tier_letter not in ("S", "A", "B", "C"):
                         continue
 
                     print(f"  [{tier_letter}-TIER] {item['title']} - ${item['total_price']:.2f}", flush=True)
@@ -265,7 +274,6 @@ def main():
 
     save_json(SEEN_FILE, seen_ids[-8000:])
     print(f"Run complete. Posted {total_posted} deals.", flush=True)
-
 
 if __name__ == "__main__":
     main()
