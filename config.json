@@ -16,6 +16,7 @@
     "cpu": {
       "webhook_env": "WEBHOOK_CPU",
       "ebay_category_id": "164",
+      "category_query": "(ryzen,10400,10400f,11400,11400f,10700k,11700k,12400,12400f,12600k,12600kf,12700k,12700kf,13600k,13600kf,13700k,13700kf,14600k,14600kf,14700k,14700kf)",
       "excludes": [
         "xeon", "opteron", "pentium", "celeron", "athlon", "phenom", "fx-",
         "lga 1155", "lga 1150", "lga 1151", "lga 2011", "lga 1366", "lga 775",
@@ -56,6 +57,7 @@
     "motherboard": {
       "webhook_env": "WEBHOOK_MOBO",
       "ebay_category_id": "1244",
+      "category_query": "(b450,x470,b550,x570,b460,b560,z490,z590,b660,b760,z690,z790,b650,x670) motherboard",
       "excludes": [
         "bent pin", "bent pins", "broken pin", "broken pins", "missing pin", "missing pins",
         "damaged pin", "damaged pins", "socket damage", "no post", "no boot", "no display",
@@ -84,6 +86,7 @@
     "gpu": {
       "webhook_env": "WEBHOOK_GPU",
       "ebay_category_id": "27386",
+      "category_query": "(1660,1070,1080,2060,2070,2080,3060,3070,3080,4070,6600,6700,6800,7800)",
       "excludes": [
         "1060 3gb", "3gb", "1050", "1030", "980", "970", "960", "950", "780", "770", "760", "750",
         "rx 570", "rx 560", "rx 550", "rx 480", "rx 470", "rx 460", "r9 ", "r7 ", "hd ", "gt 7", "gt 10",
@@ -120,6 +123,7 @@
     },
     "ssd": {
       "webhook_env": "WEBHOOK_SSD",
+      "category_query": "(500gb,512gb,1tb,2tb) nvme",
       "excludes": ["120gb", "128gb", "enclosure", "adapter", "hdd", "hard drive", "2230", "2242", "sata", "2.5", "external", "portable", "usb", "locked", "encrypted", "low health"],
       "searches": [
         { "label": "512GB NVMe M.2 SSD", "query": "512gb nvme", "must_match_any": ["500gb", "512gb", "512 gb"], "excludes": ["256gb", "1tb", "2tb", "4tb"], "market_value": 38, "max_price": 34 },
@@ -130,6 +134,7 @@
     "ram": {
       "webhook_env": "WEBHOOK_RAM",
       "ebay_category_id": "170083",
+      "category_query": "(ddr4,ddr5) (8gb,16gb,32gb,64gb)",
       "excludes": ["ddr3", "ddr2", "sodimm", "so-dimm", "laptop", "notebook", "mac", "ecc", "server", "registered", "rdimm", "lrdimm", "4gb", "dummy", "light enhancement", "enhancement kit", "charger", "ac adapter", "power adapter", "power supply", "power cord", "for dell", "for hp", "for lenovo", "for asus", "for acer"],
       "searches": [
         { "label": "8GB DDR4 Desktop RAM (1x8GB)", "query": "8gb ddr4", "must_match_any": ["8gb", "8 gb"], "excludes": ["2x8", "2x8gb", "4x8", "4x8gb", "16gb", "32gb", "64gb", "ddr5"], "market_value": 30, "max_price": 28 },
@@ -144,6 +149,7 @@
     "psu": {
       "webhook_env": "WEBHOOK_PSU",
       "ebay_category_id": "42017",
+      "category_query": "(750w,850w,1000w) gold modular psu",
       "excludes": ["400w", "450w", "500w", "550w", "600w", "650w", "dell", "hp", "lenovo", "proprietary", "server", "miner", "no cables", "missing cables"],
       "searches": [
         { "label": "750W 80+ Gold Modular PSU", "query": "750w gold modular psu", "must_match_any": ["750w"], "excludes": ["850w", "1000w", "1200w"], "market_value": 75, "max_price": 68 },
@@ -154,6 +160,7 @@
     "misc": {
       "webhook_env": "WEBHOOK_MISC",
       "ebay_category_id": "42014",
+      "category_query": "(nr200,\"fractal terra\",\"o11 dynamic\",\"fractal north\")",
       "excludes": ["glass panel only", "side panel", "front panel", "top panel", "screws", "dust filter", "manual", "riser cable", "bracket only", "shattered", "cracked", "dented", "missing glass", "no glass"],
       "searches": [
         { "label": "Cooler Master NR200 / NR200P", "query": "\"nr200\"", "must_match_any": ["nr200"], "market_value": 75, "max_price": 65 },
