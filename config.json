@@ -3,9 +3,9 @@
     "box only", "empty box", "empty", "retail box", "original box only", "just the box",
     "no card", "no cpu", "no gpu", "no ram", "no ssd", "no psu", "no motherboard",
     "broken", "for parts", "parts only", "not working", "non working", "non-working",
-    "faulty", "defective", "damaged", "issue", "issues", "read description", "read desc",
-    "see description", "replacement", "heatsink", "heat sink", "waterblock", "water block",
-    "cooler only", "stock cooler", "cpu cooler", "cooling fan", "fan only", "shroud",
+    "faulty", "defective", "damaged", "issue", "issues",
+    "replacement", "heatsink", "heat sink", "waterblock", "water block",
+    "cooler only", "stock cooler", "cpu cooler", "cooling fan", "fan only", "fans only", "shroud",
     "casing", "housing", "shell", "cover", "wraith", "stealth", "spire", "prism", "laminar",
     "backplate", "bracket", "retention", "cable only", "dead", "untested", "as is", "as-is",
     "sticker", "badge", "manual", "shorted", "burnt", "burned", "corroded", "water damage",
@@ -83,7 +83,7 @@
         { "label": "Intel B760 DDR4 Motherboard (LGA 1700)", "query": "b760 ddr4 motherboard", "must_match_any": ["b760"], "excludes": ["ddr5", "b660"], "market_value": 95, "max_price": 86 },
         { "label": "Intel Z690 DDR4 Motherboard (LGA 1700)", "query": "z690 ddr4 motherboard", "must_match_any": ["z690"], "excludes": ["ddr5", "z790"], "market_value": 110, "max_price": 100 },
         { "label": "Intel Z790 DDR4 Motherboard (LGA 1700)", "query": "z790 ddr4 motherboard", "must_match_any": ["z790"], "excludes": ["ddr5", "z690"], "market_value": 130, "max_price": 118 },
-        { "label": "AMD B650 / X670 Motherboard (AM5 DDR5)", "query": "(b650,x670) motherboard", "must_match_any": ["b650", "x670"], "excludes": ["b450", "b550"], "market_value": 145, "max_price": 132 }
+        { "label": "AMD B650 / X670 Motherboard (AM5 DDR5)", "query": "(b650,x670) motherboard", "must_match_any": ["b650", "x670"], "excludes": ["b450", "b550"], "market_value": 150, "max_price": 138 }
       ]
     },
     "combo": {
@@ -93,7 +93,7 @@
         "(b450,x470,b550,x570,b650,x670) ryzen (combo,bundle,motherboard)",
         "(b460,b560,z490,z590,b660,b760,z690,z790) intel (combo,bundle,motherboard)"
       ],
-      "max_price": 560,
+      "max_price": 650,
       "excludes": [
         "bent pin", "bent pins", "broken pin", "broken pins", "missing pin", "missing pins",
         "damaged pin", "damaged pins", "socket damage", "no post", "no boot", "no display",
@@ -108,8 +108,8 @@
       "category_query": "(1660,1070,1080,2060,2070,2080,3060,3070,3080,4070,6600,6700,6800,7800)",
       "excludes": [
         "1060 3gb", "3gb", "1050", "1030", "980", "970", "960", "950", "780", "770", "760", "750",
-        "rx 570", "rx 560", "rx 550", "rx 480", "rx 470", "rx 460", "r9 ", "r7 ", "hd ", "gt 7", "gt 10",
-        "quadro", "tesla", "firepro", "mining", "cmp ", "laptop", "mxm", "fan", "fans", "cooler",
+        "rx 570", "rx 560", "rx 550", "rx 480", "rx 470", "rx 460", "r9", "r7", "hd", "gt 7", "gt 10",
+        "quadro", "tesla", "firepro", "mining", "cmp", "laptop", "mxm", "replacement fan", "fan replacement", "cooler",
         "shroud", "casing", "shell", "cover", "housing", "frame", "no die", "no core", "no vram",
         "no memory", "die only", "chip only", "gpu chip", "core only", "bga", "ic chip", "chipset",
         "vram", "mosfet", "pcb only", "board only", "bare board", "bare pcb", "donor", "power cable",
@@ -127,15 +127,15 @@
         { "label": "RTX 2070", "query": "\"rtx 2070\"", "must_match_any": ["2070"], "excludes": ["2070 super", "2070s"], "market_value": 165, "max_price": 152 },
         { "label": "RTX 2070 Super", "query": "\"2070 super\"", "must_match_any": ["2070 super", "2070s"], "market_value": 185, "max_price": 170 },
         { "label": "RTX 2080", "query": "\"rtx 2080\"", "must_match_any": ["2080"], "excludes": ["2080 super", "2080 ti"], "market_value": 200, "max_price": 184 },
-        { "label": "RTX 3060", "query": "\"rtx 3060\"", "must_match_any": ["3060"], "excludes": ["3060 ti", "3060ti"], "market_value": 225, "max_price": 208 },
-        { "label": "RTX 3060 Ti", "query": "\"3060 ti\"", "must_match_any": ["3060 ti", "3060ti"], "market_value": 255, "max_price": 235 },
+        { "label": "RTX 3060", "query": "\"rtx 3060\"", "must_match_any": ["3060"], "excludes": ["3060 ti", "3060ti"], "market_value": 255, "max_price": 235 },
+        { "label": "RTX 3060 Ti", "query": "\"3060 ti\"", "must_match_any": ["3060 ti", "3060ti"], "market_value": 275, "max_price": 255 },
         { "label": "RTX 3070", "query": "\"rtx 3070\"", "must_match_any": ["3070"], "excludes": ["3070 ti", "3070ti"], "market_value": 285, "max_price": 265 },
         { "label": "RTX 3080", "query": "\"rtx 3080\"", "must_match_any": ["3080"], "excludes": ["3080 ti", "3080ti"], "market_value": 395, "max_price": 365 },
-        { "label": "RTX 4070", "query": "\"rtx 4070\"", "must_match_any": ["4070"], "excludes": ["4070 super", "4070 ti"], "market_value": 470, "max_price": 435 },
-        { "label": "RTX 4070 Super", "query": "\"4070 super\"", "must_match_any": ["4070 super"], "market_value": 530, "max_price": 490 },
+        { "label": "RTX 4070", "query": "\"rtx 4070\"", "must_match_any": ["4070"], "excludes": ["4070 super", "4070 ti"], "market_value": 505, "max_price": 465 },
+        { "label": "RTX 4070 Super", "query": "\"4070 super\"", "must_match_any": ["4070 super"], "market_value": 585, "max_price": 540 },
         { "label": "RX 6600", "query": "\"rx 6600\"", "must_match_any": ["6600"], "excludes": ["6600 xt", "6600xt", "6650"], "market_value": 155, "max_price": 142 },
         { "label": "RX 6600 XT", "query": "\"6600 xt\"", "must_match_any": ["6600 xt", "6600xt"], "market_value": 175, "max_price": 160 },
-        { "label": "RX 6700 XT", "query": "\"6700 xt\"", "must_match_any": ["6700 xt", "6700xt"], "market_value": 245, "max_price": 225 },
+        { "label": "RX 6700 XT", "query": "\"6700 xt\"", "must_match_any": ["6700 xt", "6700xt"], "market_value": 270, "max_price": 250 },
         { "label": "RX 6800", "query": "\"rx 6800\"", "must_match_any": ["6800"], "excludes": ["6800 xt", "6800xt"], "market_value": 310, "max_price": 285 },
         { "label": "RX 7800 XT", "query": "\"7800 xt\"", "must_match_any": ["7800 xt", "7800xt"], "market_value": 430, "max_price": 395 }
       ]
@@ -145,9 +145,9 @@
       "category_query": "(500gb,512gb,1tb,2tb) nvme",
       "excludes": ["120gb", "128gb", "enclosure", "adapter", "hdd", "hard drive", "2230", "2242", "sata", "2.5", "external", "portable", "usb", "locked", "encrypted", "low health", "combo", "bundle"],
       "searches": [
-        { "label": "512GB NVMe M.2 SSD", "query": "512gb nvme", "must_match_any": ["500gb", "512gb", "512 gb"], "excludes": ["256gb", "1tb", "2tb", "4tb"], "market_value": 38, "max_price": 34 },
-        { "label": "1TB NVMe M.2 SSD", "query": "1tb nvme", "must_match_any": ["1tb", "1 tb"], "excludes": ["256gb", "512gb", "2tb", "4tb"], "market_value": 65, "max_price": 58 },
-        { "label": "2TB NVMe M.2 SSD", "query": "2tb nvme", "must_match_any": ["2tb", "2 tb"], "excludes": ["256gb", "512gb", "1tb", "4tb"], "market_value": 115, "max_price": 104 }
+        { "label": "512GB NVMe M.2 SSD", "query": "512gb nvme", "must_match_any": ["500gb", "512gb", "512 gb"], "excludes": ["256gb", "1tb", "2tb", "4tb"], "market_value": 42, "max_price": 38 },
+        { "label": "1TB NVMe M.2 SSD", "query": "1tb nvme", "must_match_any": ["1tb", "1 tb"], "excludes": ["256gb", "512gb", "2tb", "4tb"], "market_value": 72, "max_price": 65 },
+        { "label": "2TB NVMe M.2 SSD", "query": "2tb nvme", "must_match_any": ["2tb", "2 tb"], "excludes": ["256gb", "512gb", "1tb", "4tb"], "market_value": 125, "max_price": 114 }
       ]
     },
     "ram": {
@@ -156,10 +156,10 @@
       "category_query": "(ddr4,ddr5) (8gb,16gb,32gb,64gb)",
       "excludes": ["ddr3", "ddr2", "sodimm", "so-dimm", "laptop", "notebook", "mac", "ecc", "server", "registered", "rdimm", "lrdimm", "4gb", "dummy", "light enhancement", "enhancement kit", "charger", "ac adapter", "power adapter", "power supply", "power cord", "for dell", "for hp", "for lenovo", "for asus", "for acer", "combo", "bundle"],
       "searches": [
-        { "label": "8GB DDR4 Desktop RAM (1x8GB)", "query": "8gb ddr4", "must_match_any": ["8gb", "8 gb"], "excludes": ["2x8", "2x8gb", "4x8", "4x8gb", "16gb", "32gb", "64gb", "ddr5"], "market_value": 30, "max_price": 28 },
-        { "label": "16GB DDR4 Desktop RAM (2x8GB)", "query": "16gb ddr4", "must_match_any": ["16gb", "16 gb", "2x8", "2x8gb"], "excludes": ["32gb", "32 gb", "4x8", "4x8gb", "64gb", "ddr5"], "market_value": 60, "max_price": 56 },
-        { "label": "32GB DDR4 Desktop RAM (2x16GB / 4x8GB)", "query": "32gb ddr4", "must_match_any": ["32gb", "32 gb", "4x8", "4x8gb", "2x16", "2x16gb"], "excludes": ["16gb", "16 gb", "64gb", "64 gb", "ddr5"], "market_value": 120, "max_price": 112 },
-        { "label": "64GB DDR4 Desktop RAM (2x32GB / 4x16GB)", "query": "64gb ddr4", "must_match_any": ["64gb", "64 gb", "4x16", "4x16gb", "2x32", "2x32gb"], "excludes": ["16gb", "32gb", "128gb", "ddr5"], "market_value": 230, "max_price": 215 },
+        { "label": "8GB DDR4 Desktop RAM (1x8GB)", "query": "8gb ddr4", "must_match_any": ["8gb", "8 gb"], "excludes": ["2x8", "2x8gb", "4x8", "4x8gb", "16gb", "32gb", "64gb", "ddr5"], "market_value": 36, "max_price": 32 },
+        { "label": "16GB DDR4 Desktop RAM (2x8GB)", "query": "16gb ddr4", "must_match_any": ["16gb", "16 gb", "2x8", "2x8gb"], "excludes": ["32gb", "32 gb", "4x8", "4x8gb", "64gb", "ddr5"], "market_value": 75, "max_price": 68 },
+        { "label": "32GB DDR4 Desktop RAM (2x16GB / 4x8GB)", "query": "32gb ddr4", "must_match_any": ["32gb", "32 gb", "4x8", "4x8gb", "2x16", "2x16gb"], "excludes": ["16gb", "16 gb", "64gb", "64 gb", "ddr5"], "market_value": 155, "max_price": 140 },
+        { "label": "64GB DDR4 Desktop RAM (2x32GB / 4x16GB)", "query": "64gb ddr4", "must_match_any": ["64gb", "64 gb", "4x16", "4x16gb", "2x32", "2x32gb"], "excludes": ["16gb", "32gb", "128gb", "ddr5"], "market_value": 300, "max_price": 275 },
         { "label": "16GB DDR5 Desktop RAM (1x16GB / 2x8GB)", "query": "16gb ddr5", "must_match_any": ["16gb", "16 gb", "2x8", "2x8gb"], "excludes": ["32gb", "32 gb", "64gb", "ddr4"], "market_value": 195, "max_price": 182 },
         { "label": "32GB DDR5 Desktop RAM (2x16GB)", "query": "32gb ddr5", "must_match_any": ["32gb", "32 gb", "2x16", "2x16gb"], "excludes": ["16gb", "16 gb", "64gb", "64 gb", "ddr4"], "market_value": 390, "max_price": 365 },
         { "label": "64GB DDR5 Desktop RAM (2x32GB)", "query": "64gb ddr5", "must_match_any": ["64gb", "64 gb", "2x32", "2x32gb"], "excludes": ["16gb", "32gb", "32 gb", "ddr4"], "market_value": 760, "max_price": 710 }
