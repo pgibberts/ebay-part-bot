@@ -181,7 +181,7 @@ def fetch_listings(token, query, max_price, category_id=None):
         return [], False
 
     if resp.status_code == 429:
-        print("eBay API HTTP 429: Quota reached. Sleeping until reset.", flush=True)
+        print("eBay API HTTP 429: Quota reached. Stopping early until reset.", flush=True)
         return [], True
 
     if resp.status_code != 200:
@@ -243,6 +243,31 @@ def fetch_listings(token, query, max_price, category_id=None):
     return results, False
 
 
+def match_single_rule(title_lower, searches, is_ram=False):
+    """Finds the first matching part rule from a category's search list."""
+    for search in searches:
+        must_match_any = [kw.lower() for kw in search.get("must_match_any", [])]
+        search_excludes = [kw.lower() for kw in search.get("excludes", [])]
+
+        if is_ram:
+            label_lower = search["label"].lower()
+            if "ddr4" in label_lower and "ddr4" not in title_lower:
+                continue
+            if "ddr5" in label_lower and "ddr5" not in title_lower:
+                continue
+
+        if must_match_any and not any(
+            re.search(rf"\b{re.escape(req)}\b", title_lower) for req in must_match_any
+        ):
+            continue
+
+        if any(bad in title_lower for bad in search_excludes):
+            continue
+
+        return search
+    return None
+
+
 def main():
     token = get_ebay_token()
     config = load_json(CONFIG_FILE, {})
@@ -251,17 +276,22 @@ def main():
     global_excludes = [kw.lower() for kw in config.get("global_excludes", [])]
     total_posted = 0
 
-    for cat_key, cat_data in config.get("categories", {}).items():
+    categories = config.get("categories", {})
+    cpu_searches = categories.get("cpu", {}).get("searches", [])
+    mobo_searches = categories.get("motherboard", {}).get("searches", [])
+
+    for cat_key, cat_data in categories.items():
         webhook_url = os.environ.get(cat_data["webhook_env"], "").strip()
         cat_excludes = global_excludes + [kw.lower() for kw in cat_data.get("excludes", [])]
         category_id = cat_data.get("ebay_category_id")
         searches = cat_data.get("searches", [])
-        if not searches:
+
+        if cat_key != "combo" and not searches:
             continue
 
-        raw_queries = cat_data.get("category_query", searches[0]["query"])
+        raw_queries = cat_data.get("category_query", searches[0]["query"] if searches else "")
         queries = raw_queries if isinstance(raw_queries, list) else [raw_queries]
-        cat_max_price = max(float(s["max_price"]) for s in searches)
+        cat_max_price = float(cat_data["max_price"]) if "max_price" in cat_data else max(float(s["max_price"]) for s in searches)
 
         print(f"[{cat_key.upper()}] Scanning newest listings (max ${cat_max_price:.2f})...", flush=True)
         listings = []
@@ -285,39 +315,47 @@ def main():
             if any(bad in title_lower for bad in cat_excludes):
                 continue
 
-            for search in searches:
-                must_match_any = [kw.lower() for kw in search.get("must_match_any", [])]
-                search_excludes = [kw.lower() for kw in search.get("excludes", [])]
-
-                if cat_key == "ram":
-                    label_lower = search["label"].lower()
-                    if "ddr4" in label_lower and "ddr4" not in title_lower:
-                        continue
-                    if "ddr5" in label_lower and "ddr5" not in title_lower:
-                        continue
-
-                if must_match_any and not any(
-                    re.search(rf"\b{re.escape(req)}\b", title_lower) for req in must_match_any
-                ):
-                    continue
-
-                if any(bad in title_lower for bad in search_excludes):
+            # Dynamic CPU + Motherboard Bundle Valuation
+            if cat_key == "combo":
+                matched_cpu = match_single_rule(title_lower, cpu_searches)
+                matched_mobo = match_single_rule(title_lower, mobo_searches)
+                if not matched_cpu or not matched_mobo:
                     continue
 
                 seen_set.add(item["id"])
                 seen_ids.append(item["id"])
 
-                max_price = float(search["max_price"])
-                market_value = float(search["market_value"])
+                combined_market = float(matched_cpu["market_value"]) + float(matched_mobo["market_value"])
+                combined_max = combined_market * 0.92
+                combo_label = f"Combo: {matched_cpu['label']} + {matched_mobo['label']}"
 
-                if item["total_price"] <= max_price:
-                    tier_letter, _, _, _ = calculate_tier(item["total_price"], market_value)
+                if item["total_price"] <= combined_max:
+                    tier_letter, _, _, _ = calculate_tier(item["total_price"], combined_market)
                     if tier_letter in ("S", "A", "B", "C"):
-                        print(f"  [{tier_letter}-TIER | {search['label']}] {item['title']} - ${item['total_price']:.2f}", flush=True)
-                        send_discord_alert(webhook_url, cat_key, search["label"], item, market_value)
+                        print(f"  [{tier_letter}-TIER | {combo_label}] {item['title']} - ${item['total_price']:.2f} (Val: ${combined_market:.2f})", flush=True)
+                        send_discord_alert(webhook_url, cat_key, combo_label, item, combined_market)
                         total_posted += 1
                         time.sleep(1.0)
-                break
+                continue
+
+            # Standard Single-Part Valuation
+            matched = match_single_rule(title_lower, searches, is_ram=(cat_key == "ram"))
+            if not matched:
+                continue
+
+            seen_set.add(item["id"])
+            seen_ids.append(item["id"])
+
+            max_price = float(matched["max_price"])
+            market_value = float(matched["market_value"])
+
+            if item["total_price"] <= max_price:
+                tier_letter, _, _, _ = calculate_tier(item["total_price"], market_value)
+                if tier_letter in ("S", "A", "B", "C"):
+                    print(f"  [{tier_letter}-TIER | {matched['label']}] {item['title']} - ${item['total_price']:.2f}", flush=True)
+                    send_discord_alert(webhook_url, cat_key, matched["label"], item, market_value)
+                    total_posted += 1
+                    time.sleep(1.0)
 
         time.sleep(0.5)
 
