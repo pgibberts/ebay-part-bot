@@ -16,7 +16,10 @@
     "cpu": {
       "webhook_env": "WEBHOOK_CPU",
       "ebay_category_id": "164",
-      "category_query": "(ryzen,10400,10400f,11400,11400f,10700k,11700k,12400,12400f,12600k,12600kf,12700k,12700kf,13600k,13600kf,13700k,13700kf,14600k,14600kf,14700k,14700kf)",
+      "category_query": [
+        "ryzen (3600,3600x,3700x,5500,5600,5600x,5700x,5800x,5700x3d,5800x3d,5900x,7600,7600x,7800x3d,9800x3d)",
+        "(10400,10400f,11400,11400f,10700k,11700k,12400,12400f,12600k,12600kf,12700k,12700kf,13600k,13600kf,13700k,13700kf,14600k,14600kf,14700k,14700kf)"
+      ],
       "excludes": [
         "xeon", "opteron", "pentium", "celeron", "athlon", "phenom", "fx-",
         "lga 1155", "lga 1150", "lga 1151", "lga 2011", "lga 1366", "lga 775",
