@@ -1,6 +1,7 @@
 import base64
 import json
 import os
+import re
 import time
 from datetime import datetime, timezone
 import requests
@@ -18,15 +19,18 @@ OAUTH_SCOPE = f"https://{API_HOST}/oauth/api_scope"
 
 WORKING_CONDITION_IDS = {"1000", "1500", "2000", "2010", "2020", "2030", "2500", "3000"}
 
+
 def load_json(path, default):
     if not os.path.exists(path):
         return default
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
+
 def save_json(path, data):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
+
 
 def get_ebay_token():
     if not CLIENT_ID or not CLIENT_SECRET:
@@ -47,6 +51,7 @@ def get_ebay_token():
         raise RuntimeError(f"OAuth failed ({resp.status_code}): {resp.text}")
     return resp.json()["access_token"]
 
+
 def calculate_tier(total_price, market_value):
     """Rates deals from S to F. C-tier requires at least 6% off market value."""
     discount_pct = ((market_value - total_price) / market_value) * 100
@@ -63,6 +68,7 @@ def calculate_tier(total_price, market_value):
         return "D", "⚠️ D-TIER (Near/Above Market)", 0xE67E22, discount_pct
     else:
         return "F", "❌ F-TIER (Overpriced)", 0xE74C3C, discount_pct
+
 
 def send_discord_alert(webhook_url, category_name, search_label, item, market_value):
     if not webhook_url:
@@ -129,6 +135,8 @@ def send_discord_alert(webhook_url, category_name, search_label, item, market_va
     resp = requests.post(webhook_url, json=payload, timeout=15)
     if resp.status_code not in (200, 204):
         print(f"Discord error ({category_name}): {resp.status_code} {resp.text}", flush=True)
+
+
 def fetch_listings(token, query, max_price, category_id=None):
     headers = {
         "Authorization": f"Bearer {token}",
@@ -150,7 +158,7 @@ def fetch_listings(token, query, max_price, category_id=None):
         "q": query,
         "filter": ",".join(filters),
         "sort": "newlyListed",
-        "limit": 50,
+        "limit": 200,
     }
     if category_id:
         params["category_ids"] = str(category_id)
@@ -159,11 +167,15 @@ def fetch_listings(token, query, max_price, category_id=None):
         resp = requests.get(BROWSE_SEARCH_URL, headers=headers, params=params, timeout=20)
     except Exception as e:
         print(f"API request failed for '{query}': {e}", flush=True)
-        return []
+        return [], False
+
+    if resp.status_code == 429:
+        print("eBay API HTTP 429: Daily quota reached. Stopping early until reset.", flush=True)
+        return [], True
 
     if resp.status_code != 200:
         print(f"eBay API HTTP {resp.status_code} for '{query}': {resp.text}", flush=True)
-        return []
+        return [], False
 
     data = resp.json()
     results = []
@@ -217,7 +229,8 @@ def fetch_listings(token, query, max_price, category_id=None):
             }
         )
 
-    return results
+    return results, False
+
 
 def main():
     token = get_ebay_token()
@@ -231,26 +244,37 @@ def main():
         webhook_url = os.environ.get(cat_data["webhook_env"], "").strip()
         cat_excludes = global_excludes + [kw.lower() for kw in cat_data.get("excludes", [])]
         category_id = cat_data.get("ebay_category_id")
+        searches = cat_data.get("searches", [])
+        if not searches:
+            continue
 
-        for search in cat_data.get("searches", []):
-            label = search["label"]
-            max_price = float(search["max_price"])
-            market_value = float(search["market_value"])
-            must_match_any = [kw.lower() for kw in search.get("must_match_any", [])]
-            search_excludes = cat_excludes + [kw.lower() for kw in search.get("excludes", [])]
+        # 1 API call per category instead of 1 per part
+        cat_query = cat_data.get("category_query", searches[0]["query"])
+        cat_max_price = max(float(s["max_price"]) for s in searches)
 
-            print(f"[{cat_key.upper()}] Scanning {label} (max ${max_price:.2f})...", flush=True)
+        print(f"[{cat_key.upper()}] Fetching newest listings (max ${cat_max_price:.2f})...", flush=True)
+        listings, rate_limited = fetch_listings(token, cat_query, cat_max_price, category_id)
+        print(f"  Fetched {len(listings)} working US-shipped listings.", flush=True)
 
-            listings = fetch_listings(token, search["query"], max_price, category_id)
-            print(f"  Found {len(listings)} working US-shipped listings.", flush=True)
+        if rate_limited:
+            break
 
-            for item in listings:
-                if item["id"] in seen_set:
-                    continue
+        for item in listings:
+            if item["id"] in seen_set:
+                continue
 
-                title_lower = item["title"].lower()
+            title_lower = item["title"].lower()
+            if any(bad in title_lower for bad in cat_excludes):
+                continue
 
-                if must_match_any and not any(req in title_lower for req in must_match_any):
+            # Match against individual part rules locally
+            for search in searches:
+                must_match_any = [kw.lower() for kw in search.get("must_match_any", [])]
+                search_excludes = [kw.lower() for kw in search.get("excludes", [])]
+
+                if must_match_any and not any(
+                    re.search(rf"\b{re.escape(req)}\b", title_lower) for req in must_match_any
+                ):
                     continue
 
                 if any(bad in title_lower for bad in search_excludes):
@@ -259,20 +283,23 @@ def main():
                 seen_set.add(item["id"])
                 seen_ids.append(item["id"])
 
+                max_price = float(search["max_price"])
+                market_value = float(search["market_value"])
+
                 if item["total_price"] <= max_price:
                     tier_letter, _, _, _ = calculate_tier(item["total_price"], market_value)
-                    if tier_letter not in ("S", "A", "B", "C"):
-                        continue
+                    if tier_letter in ("S", "A", "B", "C"):
+                        print(f"  [{tier_letter}-TIER | {search['label']}] {item['title']} - ${item['total_price']:.2f}", flush=True)
+                        send_discord_alert(webhook_url, cat_key, search["label"], item, market_value)
+                        total_posted += 1
+                        time.sleep(1.0)
+                break
 
-                    print(f"  [{tier_letter}-TIER] {item['title']} - ${item['total_price']:.2f}", flush=True)
-                    send_discord_alert(webhook_url, cat_key, label, item, market_value)
-                    total_posted += 1
-                    time.sleep(1.0)
-
-            time.sleep(0.5)
+        time.sleep(1.0)
 
     save_json(SEEN_FILE, seen_ids[-8000:])
     print(f"Run complete. Posted {total_posted} deals.", flush=True)
+
 
 if __name__ == "__main__":
     main()
