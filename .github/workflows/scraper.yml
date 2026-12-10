@@ -1,4 +1,4 @@
-name: eBay PC Deal Scraper
+name: PC Deal Scraper (eBay + Reddit)
 
 on:
   schedule:
@@ -36,9 +36,20 @@ jobs:
           WEBHOOK_MISC: ${{ secrets.WEBHOOK_MISC }}
         run: python bot.py
 
-      - name: Commit updated seen_items.json
+      - name: Run Reddit scraper
+        env:
+          WEBHOOK_CPU: ${{ secrets.WEBHOOK_CPU }}
+          WEBHOOK_MOBO: ${{ secrets.WEBHOOK_MOBO }}
+          WEBHOOK_GPU: ${{ secrets.WEBHOOK_GPU }}
+          WEBHOOK_SSD: ${{ secrets.WEBHOOK_SSD }}
+          WEBHOOK_RAM: ${{ secrets.WEBHOOK_RAM }}
+          WEBHOOK_PSU: ${{ secrets.WEBHOOK_PSU }}
+          WEBHOOK_MISC: ${{ secrets.WEBHOOK_MISC }}
+        run: python reddit_bot.py
+
+      - name: Commit updated seen items
         run: |
-          git config --local user.email "41898282+github-actions[bot]@https://github.com"
+          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add seen_items.json
+          git add seen_items.json seen_reddit.json
           git diff --quiet && git diff --staged --quiet || (git commit -m "Update seen items" && git push)
