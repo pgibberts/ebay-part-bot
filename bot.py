@@ -19,6 +19,9 @@ OAUTH_SCOPE = f"https://{API_HOST}/oauth/api_scope"
 
 WORKING_CONDITION_IDS = {"1000", "1500", "2000", "2010", "2020", "2030", "2500", "3000"}
 
+_CACHED_TOKEN = None
+_TOKEN_EXPIRES_AT = 0
+
 
 def load_json(path, default):
     if not os.path.exists(path):
@@ -33,6 +36,10 @@ def save_json(path, data):
 
 
 def get_ebay_token():
+    global _CACHED_TOKEN, _TOKEN_EXPIRES_AT
+    if _CACHED_TOKEN and time.time() < _TOKEN_EXPIRES_AT - 60:
+        return _CACHED_TOKEN
+
     if not CLIENT_ID or not CLIENT_SECRET:
         raise RuntimeError("Missing EBAY_CLIENT_ID or EBAY_CLIENT_SECRET environment variables.")
 
@@ -49,11 +56,15 @@ def get_ebay_token():
     resp = requests.post(OAUTH_URL, headers=headers, data=data, timeout=15)
     if resp.status_code != 200:
         raise RuntimeError(f"OAuth failed ({resp.status_code}): {resp.text}")
-    return resp.json()["access_token"]
+
+    payload = resp.json()
+    _CACHED_TOKEN = payload["access_token"]
+    _TOKEN_EXPIRES_AT = time.time() + int(payload.get("expires_in", 7200))
+    return _CACHED_TOKEN
 
 
 def calculate_tier(total_price, market_value):
-    """Rates deals from S to F. C-tier requires at least 6% off market value."""
+    """Rates deals from S to F."""
     discount_pct = ((market_value - total_price) / market_value) * 100
 
     if discount_pct >= 30:
@@ -62,7 +73,7 @@ def calculate_tier(total_price, market_value):
         return "A", "🔥 A-TIER (Great Deal)", 0x2ECC71, discount_pct
     elif discount_pct >= 12:
         return "B", "✅ B-TIER (Good Deal)", 0x3498DB, discount_pct
-    elif discount_pct >= 6:
+    elif discount_pct >= 4:
         return "C", "⚖️ C-TIER (Decent Value)", 0x95A5A6, discount_pct
     elif discount_pct >= -10:
         return "D", "⚠️ D-TIER (Near/Above Market)", 0xE67E22, discount_pct
@@ -170,7 +181,7 @@ def fetch_listings(token, query, max_price, category_id=None):
         return [], False
 
     if resp.status_code == 429:
-        print("eBay API HTTP 429: Daily quota reached. Stopping early until reset.", flush=True)
+        print("eBay API HTTP 429: Quota reached. Sleeping until reset.", flush=True)
         return [], True
 
     if resp.status_code != 200:
@@ -248,12 +259,19 @@ def main():
         if not searches:
             continue
 
-        # 1 API call per category instead of 1 per part
-        cat_query = cat_data.get("category_query", searches[0]["query"])
+        raw_queries = cat_data.get("category_query", searches[0]["query"])
+        queries = raw_queries if isinstance(raw_queries, list) else [raw_queries]
         cat_max_price = max(float(s["max_price"]) for s in searches)
 
-        print(f"[{cat_key.upper()}] Fetching newest listings (max ${cat_max_price:.2f})...", flush=True)
-        listings, rate_limited = fetch_listings(token, cat_query, cat_max_price, category_id)
+        print(f"[{cat_key.upper()}] Scanning newest listings (max ${cat_max_price:.2f})...", flush=True)
+        listings = []
+        rate_limited = False
+        for q in queries:
+            batch, hit_limit = fetch_listings(token, q, cat_max_price, category_id)
+            listings.extend(batch)
+            if hit_limit:
+                rate_limited = True
+                break
         print(f"  Fetched {len(listings)} working US-shipped listings.", flush=True)
 
         if rate_limited:
@@ -267,10 +285,16 @@ def main():
             if any(bad in title_lower for bad in cat_excludes):
                 continue
 
-            # Match against individual part rules locally
             for search in searches:
                 must_match_any = [kw.lower() for kw in search.get("must_match_any", [])]
                 search_excludes = [kw.lower() for kw in search.get("excludes", [])]
+
+                if cat_key == "ram":
+                    label_lower = search["label"].lower()
+                    if "ddr4" in label_lower and "ddr4" not in title_lower:
+                        continue
+                    if "ddr5" in label_lower and "ddr5" not in title_lower:
+                        continue
 
                 if must_match_any and not any(
                     re.search(rf"\b{re.escape(req)}\b", title_lower) for req in must_match_any
@@ -295,7 +319,7 @@ def main():
                         time.sleep(1.0)
                 break
 
-        time.sleep(1.0)
+        time.sleep(0.5)
 
     save_json(SEEN_FILE, seen_ids[-8000:])
     print(f"Run complete. Posted {total_posted} deals.", flush=True)
