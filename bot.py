@@ -19,8 +19,49 @@ OAUTH_SCOPE = f"https://{API_HOST}/oauth/api_scope"
 
 WORKING_CONDITION_IDS = {"1000", "1500", "2000", "2010", "2020", "2030", "2500", "3000"}
 
+# Phrases that look like excludes ("issue", "mining", "fan") but are safe in context
+SAFE_CONTEXT_PHRASES = [
+    "no issue",
+    "no issues",
+    "zero issue",
+    "zero issues",
+    "without issue",
+    "without issues",
+    "never mined",
+    "never used for mining",
+    "no mining",
+    "not mined",
+    "dual fan",
+    "triple fan",
+    "2 fan",
+    "3 fan",
+    "single fan",
+]
+
 _CACHED_TOKEN = None
 _TOKEN_EXPIRES_AT = 0
+
+
+def load_seen_prices(path):
+    """Loads seen items as a dict {item_id: lowest_price_seen}. Migrates legacy list format."""
+    if not os.path.exists(path):
+        return {}
+    with open(path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    if isinstance(data, list):
+        return {str(item_id): 0.0 for item_id in data}
+    if isinstance(data, dict):
+        return {str(k): float(v) for k, v in data.items()}
+    return {}
+
+
+def save_seen_prices(path, seen_dict, max_entries=8000):
+    """Keeps the most recent entries in seen_items.json."""
+    if len(seen_dict) > max_entries:
+        keys_to_keep = list(seen_dict.keys())[-max_entries:]
+        seen_dict = {k: seen_dict[k] for k in keys_to_keep}
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(seen_dict, f, indent=2)
 
 
 def load_json(path, default):
@@ -30,9 +71,21 @@ def load_json(path, default):
         return json.load(f)
 
 
-def save_json(path, data):
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2)
+def has_excluded_term(title_lower, exclude_list):
+    """Checks for excluded keywords using word boundaries after stripping safe phrases."""
+    cleaned_title = title_lower
+    for safe in SAFE_CONTEXT_PHRASES:
+        cleaned_title = cleaned_title.replace(safe, " ")
+
+    for bad in exclude_list:
+        bad_clean = bad.strip().lower()
+        if not bad_clean:
+            continue
+        # Use word boundaries for alphanumeric terms so 'fan' doesn't match 'fantastic'
+        pattern = rf"(?<!\w){re.escape(bad_clean)}(?!\w)"
+        if re.search(pattern, cleaned_title):
+            return True
+    return False
 
 
 def get_ebay_token():
@@ -81,7 +134,7 @@ def calculate_tier(total_price, market_value):
         return "F", "❌ F-TIER (Overpriced)", 0xE74C3C, discount_pct
 
 
-def send_discord_alert(webhook_url, category_name, search_label, item, market_value):
+def send_discord_alert(webhook_url, category_name, search_label, item, market_value, is_price_drop=False):
     if not webhook_url:
         print(f"Missing webhook secret for {category_name}", flush=True)
         return
@@ -90,6 +143,7 @@ def send_discord_alert(webhook_url, category_name, search_label, item, market_va
         item["total_price"], market_value
     )
 
+    drop_tag = "📉 PRICE DROP • " if is_price_drop else ""
     savings_text = f"**{discount_pct:.0f}% OFF** (${market_value - item['total_price']:.2f} saved)"
 
     payload = {
@@ -97,7 +151,7 @@ def send_discord_alert(webhook_url, category_name, search_label, item, market_va
         "embeds": [
             {
                 "author": {
-                    "name": f"{tier_badge}  •  {search_label}"
+                    "name": f"{drop_tag}{tier_badge}  •  {search_label}"
                 },
                 "title": item["title"][:250],
                 "url": item["url"],
@@ -243,8 +297,9 @@ def fetch_listings(token, query, max_price, category_id=None):
     return results, False
 
 
-def match_single_rule(title_lower, searches, is_ram=False):
-    """Finds the first matching part rule from a category's search list."""
+def match_best_rule(title_lower, searches, is_ram=False):
+    """Finds all matching part rules and returns the highest-value match."""
+    valid_matches = []
     for search in searches:
         must_match_any = [kw.lower() for kw in search.get("must_match_any", [])]
         search_excludes = [kw.lower() for kw in search.get("excludes", [])]
@@ -257,22 +312,41 @@ def match_single_rule(title_lower, searches, is_ram=False):
                 continue
 
         if must_match_any and not any(
-            re.search(rf"\b{re.escape(req)}\b", title_lower) for req in must_match_any
+            re.search(rf"(?<!\w){re.escape(req)}(?!\w)", title_lower) for req in must_match_any
         ):
             continue
 
-        if any(bad in title_lower for bad in search_excludes):
+        if has_excluded_term(title_lower, search_excludes):
             continue
 
-        return search
-    return None
+        valid_matches.append(search)
+
+    if not valid_matches:
+        return None
+
+    # Return the match with the highest market_value to avoid low-tier false downgrades
+    return max(valid_matches, key=lambda s: float(s["market_value"]))
+
+
+def should_process_item(item_id, current_price, seen_prices):
+    """Returns (should_check, is_price_drop) and updates seen_prices."""
+    if item_id not in seen_prices:
+        seen_prices[item_id] = current_price
+        return True, False
+
+    previous_price = seen_prices[item_id]
+    # Re-evaluate if the seller dropped the price by at least $1.00
+    if previous_price > 0 and current_price <= previous_price - 1.00:
+        seen_prices[item_id] = current_price
+        return True, True
+
+    return False, False
 
 
 def main():
     token = get_ebay_token()
     config = load_json(CONFIG_FILE, {})
-    seen_ids = load_json(SEEN_FILE, [])
-    seen_set = set(seen_ids)
+    seen_prices = load_seen_prices(SEEN_FILE)
     global_excludes = [kw.lower() for kw in config.get("global_excludes", [])]
     total_posted = 0
 
@@ -308,22 +382,22 @@ def main():
             break
 
         for item in listings:
-            if item["id"] in seen_set:
-                continue
-
             title_lower = item["title"].lower()
-            if any(bad in title_lower for bad in cat_excludes):
+            if has_excluded_term(title_lower, cat_excludes):
                 continue
 
             # Dynamic CPU + Motherboard Bundle Valuation
             if cat_key == "combo":
-                matched_cpu = match_single_rule(title_lower, cpu_searches)
-                matched_mobo = match_single_rule(title_lower, mobo_searches)
+                matched_cpu = match_best_rule(title_lower, cpu_searches)
+                matched_mobo = match_best_rule(title_lower, mobo_searches)
                 if not matched_cpu or not matched_mobo:
                     continue
 
-                seen_set.add(item["id"])
-                seen_ids.append(item["id"])
+                should_check, is_price_drop = should_process_item(
+                    item["id"], item["total_price"], seen_prices
+                )
+                if not should_check:
+                    continue
 
                 combined_market = float(matched_cpu["market_value"]) + float(matched_mobo["market_value"])
                 combined_max = combined_market * 0.92
@@ -333,18 +407,21 @@ def main():
                     tier_letter, _, _, _ = calculate_tier(item["total_price"], combined_market)
                     if tier_letter in ("S", "A", "B", "C"):
                         print(f"  [{tier_letter}-TIER | {combo_label}] {item['title']} - ${item['total_price']:.2f} (Val: ${combined_market:.2f})", flush=True)
-                        send_discord_alert(webhook_url, cat_key, combo_label, item, combined_market)
+                        send_discord_alert(webhook_url, cat_key, combo_label, item, combined_market, is_price_drop)
                         total_posted += 1
                         time.sleep(1.0)
                 continue
 
             # Standard Single-Part Valuation
-            matched = match_single_rule(title_lower, searches, is_ram=(cat_key == "ram"))
+            matched = match_best_rule(title_lower, searches, is_ram=(cat_key == "ram"))
             if not matched:
                 continue
 
-            seen_set.add(item["id"])
-            seen_ids.append(item["id"])
+            should_check, is_price_drop = should_process_item(
+                item["id"], item["total_price"], seen_prices
+            )
+            if not should_check:
+                continue
 
             max_price = float(matched["max_price"])
             market_value = float(matched["market_value"])
@@ -353,13 +430,13 @@ def main():
                 tier_letter, _, _, _ = calculate_tier(item["total_price"], market_value)
                 if tier_letter in ("S", "A", "B", "C"):
                     print(f"  [{tier_letter}-TIER | {matched['label']}] {item['title']} - ${item['total_price']:.2f}", flush=True)
-                    send_discord_alert(webhook_url, cat_key, matched["label"], item, market_value)
+                    send_discord_alert(webhook_url, cat_key, matched["label"], item, market_value, is_price_drop)
                     total_posted += 1
                     time.sleep(1.0)
 
         time.sleep(0.5)
 
-    save_json(SEEN_FILE, seen_ids[-8000:])
+    save_seen_prices(SEEN_FILE, seen_prices)
     print(f"Run complete. Posted {total_posted} deals.", flush=True)
 
 
