@@ -1,6 +1,6 @@
 {
   "global_excludes": [
-    "box only", "empty box", "empty", "retail box", "original box only", "just the box",
+    "box only", "empty box", "empty case", "retail box", "original box only", "just the box",
     "no card", "no cpu", "no gpu", "no ram", "no ssd", "no psu", "no motherboard",
     "broken", "for parts", "parts only", "not working", "non working", "non-working",
     "faulty", "defective", "damaged", "issue", "issues",
@@ -8,7 +8,7 @@
     "cooler only", "stock cooler", "cpu cooler", "cooling fan", "fan only", "fans only", "shroud",
     "casing", "housing", "shell", "cover", "wraith", "stealth", "spire", "prism", "laminar",
     "backplate", "bracket", "retention", "cable only", "dead", "untested", "as is", "as-is",
-    "sticker", "badge", "manual", "shorted", "burnt", "burned", "corroded", "water damage",
+    "sticker", "badge", "manual only", "shorted", "burnt", "burned", "corroded", "water damage",
     "liquid damage", "choose", "pick your", "variation", "lot of", "ram combo"
   ],
   "categories": {
@@ -16,7 +16,7 @@
       "webhook_env": "WEBHOOK_CPU",
       "ebay_category_id": "164",
       "category_query": [
-        "ryzen (3600,3600x,3700x,5500,5600,5600x,5700x,5800x,5700x3d,5800x3d,5900x,7600,7600x,7800x3d,9800x3d)",
+        "ryzen (1600,2600,2600x,2700x,3600,3600x,3700x,5500,5600,5600x,5600g,5600gt,5700x,5800x,5700x3d,5800x3d,5900x,7600,7600x,7800x3d,9800x3d)",
         "intel (10400,10400f,11400,11400f,10700k,11700k,12400,12400f)",
         "intel (12600k,12600kf,12700k,12700kf,13600k,13600kf,13700k,13700kf,14600k,14600kf,14700k,14700kf)"
       ],
@@ -29,10 +29,14 @@
         "motherboard", "mobo", "combo", "bundle", "b450", "b550", "x570", "b660", "b760", "z690", "z790", "ddr4", "ddr5"
       ],
       "searches": [
+        { "label": "Ryzen 5 1600 / 1600 AF", "query": "\"1600\" ryzen", "must_match_any": ["1600"], "excludes": ["2600", "3600", "5600", "7600"], "market_value": 42, "max_price": 37 },
+        { "label": "Ryzen 5 2600 / 2600X", "query": "(\"2600\",\"2600x\") ryzen", "must_match_any": ["2600", "2600x"], "excludes": ["3600", "5600", "7600"], "market_value": 52, "max_price": 46 },
+        { "label": "Ryzen 7 2700X", "query": "\"2700x\" ryzen", "must_match_any": ["2700x"], "excludes": ["3700x", "5700x"], "market_value": 72, "max_price": 65 },
         { "label": "Ryzen 5 3600", "query": "\"ryzen 5 3600\"", "must_match_any": ["3600"], "excludes": ["3600x", "3600xt", "5600"], "market_value": 75, "max_price": 68 },
         { "label": "Ryzen 5 3600X", "query": "\"ryzen 5 3600x\"", "must_match_any": ["3600x"], "excludes": ["3600xt"], "market_value": 85, "max_price": 78 },
         { "label": "Ryzen 7 3700X", "query": "\"ryzen 7 3700x\"", "must_match_any": ["3700x"], "excludes": ["3800x"], "market_value": 105, "max_price": 96 },
         { "label": "Ryzen 5 5500", "query": "\"ryzen 5 5500\"", "must_match_any": ["5500"], "excludes": ["5600"], "market_value": 78, "max_price": 72 },
+        { "label": "Ryzen 5 5600G / 5600GT", "query": "(\"5600g\",\"5600gt\")", "must_match_any": ["5600g", "5600gt"], "market_value": 95, "max_price": 86 },
         { "label": "Ryzen 5 5600", "query": "\"ryzen 5 5600\"", "must_match_any": ["5600"], "excludes": ["5600x", "5600g", "5600gt", "5600t"], "market_value": 100, "max_price": 92 },
         { "label": "Ryzen 5 5600X", "query": "\"ryzen 5 5600x\"", "must_match_any": ["5600x"], "excludes": ["5600g", "5600gt"], "market_value": 110, "max_price": 102 },
         { "label": "Ryzen 7 5700X", "query": "\"ryzen 7 5700x\"", "must_match_any": ["5700x"], "excludes": ["5700x3d", "5700g"], "market_value": 135, "max_price": 124 },
@@ -60,7 +64,7 @@
     "motherboard": {
       "webhook_env": "WEBHOOK_MOBO",
       "ebay_category_id": "1244",
-      "category_query": "(b450,x470,b550,x570,b460,b560,z490,z590,b660,b760,z690,z790,b650,x670) motherboard",
+      "category_query": "(b450,x470,b550,x570,b460,b560,z490,z590,b660,b760,z690,z790,b650,x670)",
       "excludes": [
         "bent pin", "bent pins", "broken pin", "broken pins", "missing pin", "missing pins",
         "damaged pin", "damaged pins", "socket damage", "no post", "no boot", "no display",
@@ -70,20 +74,20 @@
         "dell", "hp", "lenovo", "acer", "oem", "proprietary", "ddr3",
         "lga 1155", "lga 1150", "lga 1151", "lga 2011", "am3", "am3+",
         "a320", "a520", "h410", "h510", "h610", "h810",
-        "ryzen", "core i5", "core i7", "core i9", "i5-", "i7-", "i9-", "processor", "cpu included", "combo", "bundle"
+        "core i5", "core i7", "core i9", "i5-", "i7-", "i9-", "cpu included", "combo", "bundle"
       ],
       "searches": [
-        { "label": "AMD B450 Motherboard (AM4 DDR4)", "query": "b450 motherboard", "must_match_any": ["b450"], "excludes": ["b550", "x570", "b650"], "market_value": 65, "max_price": 58 },
-        { "label": "AMD X470 Motherboard (AM4 DDR4)", "query": "x470 motherboard", "must_match_any": ["x470"], "excludes": ["x570", "x670"], "market_value": 75, "max_price": 68 },
-        { "label": "AMD B550 Motherboard (AM4 DDR4)", "query": "b550 motherboard", "must_match_any": ["b550"], "excludes": ["b450", "b650", "b850"], "market_value": 95, "max_price": 86 },
-        { "label": "AMD X570 Motherboard (AM4 DDR4)", "query": "x570 motherboard", "must_match_any": ["x570"], "excludes": ["x470", "x670", "x870"], "market_value": 115, "max_price": 105 },
-        { "label": "Intel B460 / B560 Motherboard (LGA 1200 DDR4)", "query": "(b460,b560) motherboard", "must_match_any": ["b460", "b560"], "excludes": ["b660", "b760"], "market_value": 75, "max_price": 68 },
-        { "label": "Intel Z490 / Z590 Motherboard (LGA 1200 DDR4)", "query": "(z490,z590) motherboard", "must_match_any": ["z490", "z590"], "excludes": ["z690", "z790"], "market_value": 95, "max_price": 86 },
-        { "label": "Intel B660 DDR4 Motherboard (LGA 1700)", "query": "b660 ddr4 motherboard", "must_match_any": ["b660"], "excludes": ["ddr5", "b760"], "market_value": 85, "max_price": 78 },
-        { "label": "Intel B760 DDR4 Motherboard (LGA 1700)", "query": "b760 ddr4 motherboard", "must_match_any": ["b760"], "excludes": ["ddr5", "b660"], "market_value": 95, "max_price": 86 },
-        { "label": "Intel Z690 DDR4 Motherboard (LGA 1700)", "query": "z690 ddr4 motherboard", "must_match_any": ["z690"], "excludes": ["ddr5", "z790"], "market_value": 110, "max_price": 100 },
-        { "label": "Intel Z790 DDR4 Motherboard (LGA 1700)", "query": "z790 ddr4 motherboard", "must_match_any": ["z790"], "excludes": ["ddr5", "z690"], "market_value": 130, "max_price": 118 },
-        { "label": "AMD B650 / X670 Motherboard (AM5 DDR5)", "query": "(b650,x670) motherboard", "must_match_any": ["b650", "x670"], "excludes": ["b450", "b550"], "market_value": 150, "max_price": 138 }
+        { "label": "AMD B450 Motherboard (AM4 DDR4)", "query": "b450", "must_match_any": ["b450"], "excludes": ["b550", "x570", "b650"], "market_value": 68, "max_price": 62 },
+        { "label": "AMD X470 Motherboard (AM4 DDR4)", "query": "x470", "must_match_any": ["x470"], "excludes": ["x570", "x670"], "market_value": 78, "max_price": 71 },
+        { "label": "AMD B550 Motherboard (AM4 DDR4)", "query": "b550", "must_match_any": ["b550"], "excludes": ["b450", "b650", "b850"], "market_value": 100, "max_price": 92 },
+        { "label": "AMD X570 Motherboard (AM4 DDR4)", "query": "x570", "must_match_any": ["x570"], "excludes": ["x470", "x670", "x870"], "market_value": 115, "max_price": 105 },
+        { "label": "Intel B460 / B560 Motherboard (LGA 1200 DDR4)", "query": "(b460,b560)", "must_match_any": ["b460", "b560"], "excludes": ["b660", "b760"], "market_value": 75, "max_price": 68 },
+        { "label": "Intel Z490 / Z590 Motherboard (LGA 1200 DDR4)", "query": "(z490,z590)", "must_match_any": ["z490", "z590"], "excludes": ["z690", "z790"], "market_value": 95, "max_price": 86 },
+        { "label": "Intel B660 DDR4 Motherboard (LGA 1700)", "query": "b660 ddr4", "must_match_any": ["b660"], "excludes": ["ddr5", "b760"], "market_value": 85, "max_price": 78 },
+        { "label": "Intel B760 DDR4 Motherboard (LGA 1700)", "query": "b760 ddr4", "must_match_any": ["b760"], "excludes": ["ddr5", "b660"], "market_value": 95, "max_price": 86 },
+        { "label": "Intel Z690 DDR4 Motherboard (LGA 1700)", "query": "z690 ddr4", "must_match_any": ["z690"], "excludes": ["ddr5", "z790"], "market_value": 110, "max_price": 100 },
+        { "label": "Intel Z790 DDR4 Motherboard (LGA 1700)", "query": "z790 ddr4", "must_match_any": ["z790"], "excludes": ["ddr5", "z690"], "market_value": 130, "max_price": 118 },
+        { "label": "AMD B650 / X670 Motherboard (AM5 DDR5)", "query": "(b650,x670)", "must_match_any": ["b650", "x670"], "excludes": ["b450", "b550"], "market_value": 150, "max_price": 138 }
       ]
     },
     "combo": {
@@ -182,7 +186,11 @@
       "webhook_env": "WEBHOOK_MISC",
       "ebay_category_id": "42014",
       "category_query": "(nr200,\"fractal terra\",\"o11 dynamic\",\"fractal north\")",
-      "excludes": ["glass panel only", "side panel", "front panel", "top panel", "screws", "dust filter", "manual", "riser cable", "bracket only", "shattered", "cracked", "dented", "missing glass", "no glass", "combo", "bundle"],
+      "excludes": [
+        "glass panel only", "side panel only", "front panel only", "top panel only",
+        "screws only", "dust filter only", "manual only", "riser cable only",
+        "bracket only", "shattered", "cracked", "dented", "missing glass", "combo", "bundle"
+      ],
       "searches": [
         { "label": "Cooler Master NR200 / NR200P", "query": "\"nr200\"", "must_match_any": ["nr200"], "market_value": 75, "max_price": 65 },
         { "label": "Fractal Terra Case", "query": "\"fractal terra\"", "must_match_any": ["terra"], "market_value": 140, "max_price": 125 },
