@@ -19,6 +19,17 @@ OAUTH_SCOPE = f"https://{API_HOST}/oauth/api_scope"
 
 WORKING_CONDITION_IDS = {"1000", "1500", "2000", "2010", "2020", "2030", "2500", "3000"}
 
+# Discord Role IDs mapped per category (pinged on S-Tier and A-Tier deals)
+CATEGORY_PING_ROLES = {
+    "cpu": "1580970277586739260",
+    "gpu": "1580970369446060273",
+    "motherboard": "1580970410701234248",
+    "combo": "1580970410701234248",
+    "psu": "1580970532172599478",
+    "ssd": "1580970465571246221",
+    "ram": "1580970973832679485",
+}
+
 # Phrases that look like excludes ("issue", "mining", "fan") but are safe in context
 SAFE_CONTEXT_PHRASES = [
     "no issue",
@@ -36,6 +47,15 @@ SAFE_CONTEXT_PHRASES = [
     "2 fan",
     "3 fan",
     "single fan",
+]
+
+# Extra excludes specifically for CPU+Motherboard combos
+COMBO_EXTRA_EXCLUDES = [
+    "bent pin", "bent pins", "broken pin", "broken pins", "missing pin", "missing pins",
+    "damaged pin", "damaged pins", "socket damage", "no post", "no boot", "no display",
+    "no video", "won't boot", "wont boot", "won't post", "wont post", "boot loop",
+    "dell", "hp", "lenovo", "acer", "oem", "proprietary", "ddr3", "xeon", "pentium", "celeron",
+    "a320", "a520", "h410", "h510", "h610", "h810",
 ]
 
 _CACHED_TOKEN = None
@@ -81,7 +101,6 @@ def has_excluded_term(title_lower, exclude_list):
         bad_clean = bad.strip().lower()
         if not bad_clean:
             continue
-        # Use word boundaries for alphanumeric terms so 'fan' doesn't match 'fantastic'
         pattern = rf"(?<!\w){re.escape(bad_clean)}(?!\w)"
         if re.search(pattern, cleaned_title):
             return True
@@ -145,9 +164,17 @@ def send_discord_alert(webhook_url, category_name, search_label, item, market_va
 
     drop_tag = "📉 PRICE DROP • " if is_price_drop else ""
     savings_text = f"**{discount_pct:.0f}% OFF** (${market_value - item['total_price']:.2f} saved)"
+    offer_text = "✅ Accepts Offers" if item.get("accepts_offers") else "❌ Fixed Price Only"
+
+    role_id = CATEGORY_PING_ROLES.get(category_name.lower(), "")
+    mention_text = f"<@&{role_id}> {tier_badge}!" if (tier_letter in ("S", "A") and role_id) else ""
 
     payload = {
         "username": f"eBay Deal Radar • {category_name.upper()}",
+        "content": mention_text,
+        "allowed_mentions": {
+            "roles": [role_id] if mention_text else []
+        },
         "embeds": [
             {
                 "author": {
@@ -183,9 +210,14 @@ def send_discord_alert(webhook_url, category_name, search_label, item, market_va
                         "inline": True,
                     },
                     {
+                        "name": "🤝 Best Offer",
+                        "value": offer_text,
+                        "inline": True,
+                    },
+                    {
                         "name": "🔗 Quick Action",
                         "value": f"[Buy on eBay]({item['url']})",
-                        "inline": True,
+                        "inline": False,
                     },
                 ],
                 "thumbnail": {"url": item["image"]} if item["image"] else {},
@@ -279,6 +311,9 @@ def fetch_listings(token, query, max_price, category_id=None):
         if valid_ship_cost is None:
             continue
 
+        buying_options = summary.get("buyingOptions", [])
+        accepts_offers = "BEST_OFFER" in buying_options
+
         ship_text = "Free US shipping" if valid_ship_cost == 0 else f"+${valid_ship_cost:.2f} US shipping"
         image_url = summary.get("image", {}).get("imageUrl")
 
@@ -290,6 +325,7 @@ def fetch_listings(token, query, max_price, category_id=None):
                 "total_price": base_price + valid_ship_cost,
                 "shipping_text": ship_text,
                 "condition": cond_label,
+                "accepts_offers": accepts_offers,
                 "image": image_url,
             }
         )
@@ -324,7 +360,6 @@ def match_best_rule(title_lower, searches, is_ram=False):
     if not valid_matches:
         return None
 
-    # Return the match with the highest market_value to avoid low-tier false downgrades
     return max(valid_matches, key=lambda s: float(s["market_value"]))
 
 
@@ -335,7 +370,6 @@ def should_process_item(item_id, current_price, seen_prices):
         return True, False
 
     previous_price = seen_prices[item_id]
-    # Re-evaluate if the seller dropped the price by at least $1.00
     if previous_price > 0 and current_price <= previous_price - 1.00:
         seen_prices[item_id] = current_price
         return True, True
@@ -348,11 +382,11 @@ def main():
     config = load_json(CONFIG_FILE, {})
     seen_prices = load_seen_prices(SEEN_FILE)
     global_excludes = [kw.lower() for kw in config.get("global_excludes", [])]
+    combo_excludes = global_excludes + COMBO_EXTRA_EXCLUDES
     total_posted = 0
 
     categories = config.get("categories", {})
     cpu_searches = categories.get("cpu", {}).get("searches", [])
-    mobo_searches = categories.get("motherboard", {}).get("searches", [])
 
     for cat_key, cat_data in categories.items():
         webhook_url = os.environ.get(cat_data["webhook_env"], "").strip()
@@ -360,12 +394,16 @@ def main():
         category_id = cat_data.get("ebay_category_id")
         searches = cat_data.get("searches", [])
 
-        if cat_key != "combo" and not searches:
+        if not searches:
             continue
 
-        raw_queries = cat_data.get("category_query", searches[0]["query"] if searches else "")
+        raw_queries = cat_data.get("category_query", searches[0]["query"])
         queries = raw_queries if isinstance(raw_queries, list) else [raw_queries]
-        cat_max_price = float(cat_data["max_price"]) if "max_price" in cat_data else max(float(s["max_price"]) for s in searches)
+        cat_max_price = (
+            float(cat_data["max_price"])
+            if "max_price" in cat_data
+            else max(float(s["max_price"]) for s in searches)
+        )
 
         print(f"[{cat_key.upper()}] Scanning newest listings (max ${cat_max_price:.2f})...", flush=True)
         listings = []
@@ -383,36 +421,44 @@ def main():
 
         for item in listings:
             title_lower = item["title"].lower()
+
+            # Merged Motherboard + Combo Handler
+            if cat_key == "motherboard":
+                matched_cpu = match_best_rule(title_lower, cpu_searches)
+                matched_mobo = match_best_rule(title_lower, searches)
+
+                if matched_cpu and matched_mobo:
+                    if has_excluded_term(title_lower, combo_excludes):
+                        continue
+
+                    should_check, is_price_drop = should_process_item(
+                        item["id"], item["total_price"], seen_prices
+                    )
+                    if not should_check:
+                        continue
+
+                    combined_market = float(matched_cpu["market_value"]) + float(matched_mobo["market_value"])
+                    combined_max = combined_market * 0.92
+                    combo_label = f"Combo: {matched_cpu['label']} + {matched_mobo['label']}"
+
+                    if item["total_price"] <= combined_max:
+                        tier_letter, _, _, _ = calculate_tier(item["total_price"], combined_market)
+                        if tier_letter in ("S", "A", "B", "C"):
+                            print(
+                                f"  [{tier_letter}-TIER | {combo_label}] {item['title']} - ${item['total_price']:.2f} (Val: ${combined_market:.2f})",
+                                flush=True,
+                            )
+                            send_discord_alert(
+                                webhook_url, "combo", combo_label, item, combined_market, is_price_drop
+                            )
+                            total_posted += 1
+                            time.sleep(1.0)
+                    continue
+
+            # Standard Single-Part Valuation
             if has_excluded_term(title_lower, cat_excludes):
                 continue
 
-            # Dynamic CPU + Motherboard Bundle Valuation
-            if cat_key == "combo":
-                matched_cpu = match_best_rule(title_lower, cpu_searches)
-                matched_mobo = match_best_rule(title_lower, mobo_searches)
-                if not matched_cpu or not matched_mobo:
-                    continue
-
-                should_check, is_price_drop = should_process_item(
-                    item["id"], item["total_price"], seen_prices
-                )
-                if not should_check:
-                    continue
-
-                combined_market = float(matched_cpu["market_value"]) + float(matched_mobo["market_value"])
-                combined_max = combined_market * 0.92
-                combo_label = f"Combo: {matched_cpu['label']} + {matched_mobo['label']}"
-
-                if item["total_price"] <= combined_max:
-                    tier_letter, _, _, _ = calculate_tier(item["total_price"], combined_market)
-                    if tier_letter in ("S", "A", "B", "C"):
-                        print(f"  [{tier_letter}-TIER | {combo_label}] {item['title']} - ${item['total_price']:.2f} (Val: ${combined_market:.2f})", flush=True)
-                        send_discord_alert(webhook_url, cat_key, combo_label, item, combined_market, is_price_drop)
-                        total_posted += 1
-                        time.sleep(1.0)
-                continue
-
-            # Standard Single-Part Valuation
             matched = match_best_rule(title_lower, searches, is_ram=(cat_key == "ram"))
             if not matched:
                 continue
@@ -429,7 +475,10 @@ def main():
             if item["total_price"] <= max_price:
                 tier_letter, _, _, _ = calculate_tier(item["total_price"], market_value)
                 if tier_letter in ("S", "A", "B", "C"):
-                    print(f"  [{tier_letter}-TIER | {matched['label']}] {item['title']} - ${item['total_price']:.2f}", flush=True)
+                    print(
+                        f"  [{tier_letter}-TIER | {matched['label']}] {item['title']} - ${item['total_price']:.2f}",
+                        flush=True,
+                    )
                     send_discord_alert(webhook_url, cat_key, matched["label"], item, market_value, is_price_drop)
                     total_posted += 1
                     time.sleep(1.0)
