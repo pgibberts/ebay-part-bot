@@ -62,9 +62,9 @@
         { "label": "Intel i7-14700K / 14700KF", "query": "(\"14700k\",\"14700kf\")", "must_match_any": ["14700k", "14700kf"], "market_value": 285, "max_price": 265 }
       ]
     },
-    "motherboard": {
+      "motherboard": {
       "webhook_env": "WEBHOOK_MOBO",
-      "ebay_category_id": "1244,131511",
+      "ebay_category_id": "1244",
       "max_price": 650,
       "category_query": "(b450,x470,b550,x570,b460,b560,z490,z590,b660,b760,z690,z790,b650,x670)",
       "excludes": [
