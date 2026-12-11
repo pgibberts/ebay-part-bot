@@ -64,6 +64,7 @@
     },
     "motherboard": {
       "webhook_env": "WEBHOOK_MOBO",
+      "ebay_category_id": "1244,131511",
       "max_price": 650,
       "category_query": "(b450,x470,b550,x570,b460,b560,z490,z590,b660,b760,z690,z790,b650,x670)",
       "excludes": [
@@ -72,6 +73,7 @@
         "no video", "won't boot", "wont boot", "won't post", "wont post", "boot loop",
         "red light", "dram light", "cpu light", "vga light", "debug led", "bios issue",
         "corrupt bios", "brick", "bricked", "io shield only", "i/o shield only", "antenna only",
+        "wifi card", "wifi adapter", "earpad", "earpads", "ear pad", "ear pads", "headphone",
         "dell", "hp", "lenovo", "acer", "oem", "proprietary", "ddr3",
         "lga 1155", "lga 1150", "lga 1151", "lga 2011", "am3", "am3+",
         "a320", "a520", "h410", "h510", "h610", "h810",
@@ -94,10 +96,11 @@
     "gpu": {
       "webhook_env": "WEBHOOK_GPU",
       "ebay_category_id": "27386",
-      "category_query": "(1660,1070,1080,2060,2070,2080,3060,3070,3080,4070,6600,6700,6800,7800)",
+      "category_query": "(1660,1070,1080,2060,2070,2080,3060,3070,3080,4070,\"rx 6600\",\"rx 6700\",\"rx 6800\",\"rx 7800\")",
       "excludes": [
         "1060 3gb", "3gb", "1050", "1030", "980", "970", "960", "950", "780", "770", "760", "750",
         "rx 570", "rx 560", "rx 550", "rx 480", "rx 470", "rx 460", "r9", "r7", "hd", "gt 7", "gt 10",
+        "agp", "256mb", "512mb", "6800 ultra", "6800 gt", "6800 gs", "6600 gt",
         "quadro", "tesla", "firepro", "mining", "cmp", "laptop", "mxm", "replacement fan", "fan replacement", "cooler",
         "shroud", "casing", "shell", "cover", "housing", "frame", "no die", "no core", "no vram",
         "no memory", "die only", "chip only", "gpu chip", "core only", "bga", "ic chip", "chipset",
@@ -106,27 +109,27 @@
         "no display", "no video", "no post", "black screen", "crashing", "fans spin", "combo", "bundle"
       ],
       "searches": [
-        { "label": "GTX 1660 Super", "query": "\"1660 super\"", "must_match_any": ["1660 super"], "market_value": 90, "max_price": 82 },
-        { "label": "GTX 1660 Ti", "query": "\"1660 ti\"", "must_match_any": ["1660 ti"], "market_value": 95, "max_price": 86 },
-        { "label": "GTX 1070", "query": "\"gtx 1070\"", "must_match_any": ["1070"], "excludes": ["1070 ti", "1070ti"], "market_value": 95, "max_price": 86 },
-        { "label": "GTX 1080", "query": "\"gtx 1080\"", "must_match_any": ["1080"], "excludes": ["1080 ti", "1080ti"], "market_value": 125, "max_price": 115 },
+        { "label": "GTX 1660 Super", "query": "\"1660 super\"", "must_match_any": ["1660 super", "1660s"], "market_value": 90, "max_price": 82 },
+        { "label": "GTX 1660 Ti", "query": "\"1660 ti\"", "must_match_any": ["1660 ti", "1660ti"], "market_value": 95, "max_price": 86 },
+        { "label": "GTX 1070", "query": "\"gtx 1070\"", "must_match_any": ["gtx 1070", "gtx1070"], "excludes": ["1070 ti", "1070ti"], "market_value": 95, "max_price": 86 },
+        { "label": "GTX 1080", "query": "\"gtx 1080\"", "must_match_any": ["gtx 1080", "gtx1080"], "excludes": ["1080 ti", "1080ti"], "market_value": 125, "max_price": 115 },
         { "label": "GTX 1080 Ti", "query": "\"1080 ti\"", "must_match_any": ["1080 ti", "1080ti"], "market_value": 165, "max_price": 152 },
-        { "label": "RTX 2060", "query": "\"rtx 2060\"", "must_match_any": ["2060"], "excludes": ["2060 super", "2060s"], "market_value": 135, "max_price": 124 },
+        { "label": "RTX 2060", "query": "\"rtx 2060\"", "must_match_any": ["rtx 2060", "rtx2060"], "excludes": ["2060 super", "2060s"], "market_value": 135, "max_price": 124 },
         { "label": "RTX 2060 Super", "query": "\"2060 super\"", "must_match_any": ["2060 super", "2060s"], "market_value": 155, "max_price": 142 },
-        { "label": "RTX 2070", "query": "\"rtx 2070\"", "must_match_any": ["2070"], "excludes": ["2070 super", "2070s"], "market_value": 165, "max_price": 152 },
+        { "label": "RTX 2070", "query": "\"rtx 2070\"", "must_match_any": ["rtx 2070", "rtx2070"], "excludes": ["2070 super", "2070s"], "market_value": 165, "max_price": 152 },
         { "label": "RTX 2070 Super", "query": "\"2070 super\"", "must_match_any": ["2070 super", "2070s"], "market_value": 185, "max_price": 170 },
-        { "label": "RTX 2080", "query": "\"rtx 2080\"", "must_match_any": ["2080"], "excludes": ["2080 super", "2080 ti"], "market_value": 200, "max_price": 184 },
-        { "label": "RTX 3060", "query": "\"rtx 3060\"", "must_match_any": ["3060"], "excludes": ["3060 ti", "3060ti"], "market_value": 255, "max_price": 235 },
+        { "label": "RTX 2080", "query": "\"rtx 2080\"", "must_match_any": ["rtx 2080", "rtx2080"], "excludes": ["2080 super", "2080 ti"], "market_value": 200, "max_price": 184 },
+        { "label": "RTX 3060", "query": "\"rtx 3060\"", "must_match_any": ["rtx 3060", "rtx3060"], "excludes": ["3060 ti", "3060ti"], "market_value": 255, "max_price": 235 },
         { "label": "RTX 3060 Ti", "query": "\"3060 ti\"", "must_match_any": ["3060 ti", "3060ti"], "market_value": 275, "max_price": 255 },
-        { "label": "RTX 3070", "query": "\"rtx 3070\"", "must_match_any": ["3070"], "excludes": ["3070 ti", "3070ti"], "market_value": 285, "max_price": 265 },
-        { "label": "RTX 3080", "query": "\"rtx 3080\"", "must_match_any": ["3080"], "excludes": ["3080 ti", "3080ti"], "market_value": 395, "max_price": 365 },
-        { "label": "RTX 4070", "query": "\"rtx 4070\"", "must_match_any": ["4070"], "excludes": ["4070 super", "4070 ti"], "market_value": 505, "max_price": 465 },
+        { "label": "RTX 3070", "query": "\"rtx 3070\"", "must_match_any": ["rtx 3070", "rtx3070"], "excludes": ["3070 ti", "3070ti"], "market_value": 285, "max_price": 265 },
+        { "label": "RTX 3080", "query": "\"rtx 3080\"", "must_match_any": ["rtx 3080", "rtx3080"], "excludes": ["3080 ti", "3080ti"], "market_value": 395, "max_price": 365 },
+        { "label": "RTX 4070", "query": "\"rtx 4070\"", "must_match_any": ["rtx 4070", "rtx4070"], "excludes": ["4070 super", "4070 ti"], "market_value": 505, "max_price": 465 },
         { "label": "RTX 4070 Super", "query": "\"4070 super\"", "must_match_any": ["4070 super"], "market_value": 585, "max_price": 540 },
-        { "label": "RX 6600", "query": "\"rx 6600\"", "must_match_any": ["6600"], "excludes": ["6600 xt", "6600xt", "6650"], "market_value": 155, "max_price": 142 },
-        { "label": "RX 6600 XT", "query": "\"6600 xt\"", "must_match_any": ["6600 xt", "6600xt"], "market_value": 175, "max_price": 160 },
-        { "label": "RX 6700 XT", "query": "\"6700 xt\"", "must_match_any": ["6700 xt", "6700xt"], "market_value": 270, "max_price": 250 },
-        { "label": "RX 6800", "query": "\"rx 6800\"", "must_match_any": ["6800"], "excludes": ["6800 xt", "6800xt"], "market_value": 310, "max_price": 285 },
-        { "label": "RX 7800 XT", "query": "\"7800 xt\"", "must_match_any": ["7800 xt", "7800xt"], "market_value": 430, "max_price": 395 }
+        { "label": "RX 6600", "query": "\"rx 6600\"", "must_match_any": ["rx 6600", "rx6600"], "excludes": ["geforce", "nvidia", "6600 xt", "6600xt", "6650"], "market_value": 155, "max_price": 142 },
+        { "label": "RX 6600 XT", "query": "\"6600 xt\"", "must_match_any": ["6600 xt", "6600xt"], "excludes": ["geforce", "nvidia"], "market_value": 175, "max_price": 160 },
+        { "label": "RX 6700 XT", "query": "\"6700 xt\"", "must_match_any": ["6700 xt", "6700xt"], "excludes": ["geforce", "nvidia"], "market_value": 270, "max_price": 250 },
+        { "label": "RX 6800", "query": "\"rx 6800\"", "must_match_any": ["rx 6800", "rx6800"], "excludes": ["geforce", "nvidia", "6800 xt", "6800xt"], "market_value": 310, "max_price": 285 },
+        { "label": "RX 7800 XT", "query": "\"7800 xt\"", "must_match_any": ["7800 xt", "7800xt"], "excludes": ["geforce", "nvidia"], "market_value": 430, "max_price": 395 }
       ]
     },
     "ssd": {
