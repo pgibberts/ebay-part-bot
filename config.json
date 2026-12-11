@@ -18,8 +18,7 @@
       "category_query": [
         "ryzen (1600,2600,2600x,2700x,3600,3600x,3700x,5500,5600,5600x,5600g,5600gt)",
         "ryzen (5700x,5800x,5700x3d,5800x3d,5900x,7600,7600x,7800x3d,9800x3d)",
-        "intel (10400,10400f,11400,11400f,10700k,11700k,12400,12400f)",
-        "intel (12600k,12600kf,12700k,12700kf,13600k,13600kf,13700k,13700kf,14600k,14600kf,14700k,14700kf)"
+        "intel (10400,10400f,11400,11400f,10700k,11700k,12400,12400f,12600k,12600kf,12700k,12700kf,13600k,13600kf,13700k,13700kf,14600k,14600kf,14700k,14700kf)"
       ],
       "excludes": [
         "xeon", "opteron", "pentium", "celeron", "athlon", "phenom", "fx-",
@@ -64,7 +63,7 @@
     },
     "motherboard": {
       "webhook_env": "WEBHOOK_MOBO",
-      "ebay_category_id": "1244",
+      "max_price": 650,
       "category_query": "(b450,x470,b550,x570,b460,b560,z490,z590,b660,b760,z690,z790,b650,x670)",
       "excludes": [
         "bent pin", "bent pins", "broken pin", "broken pins", "missing pin", "missing pins",
@@ -89,22 +88,6 @@
         { "label": "Intel Z690 DDR4 Motherboard (LGA 1700)", "query": "z690 ddr4", "must_match_any": ["z690"], "excludes": ["ddr5", "z790"], "market_value": 110, "max_price": 100 },
         { "label": "Intel Z790 DDR4 Motherboard (LGA 1700)", "query": "z790 ddr4", "must_match_any": ["z790"], "excludes": ["ddr5", "z690"], "market_value": 130, "max_price": 118 },
         { "label": "AMD B650 / X670 Motherboard (AM5 DDR5)", "query": "(b650,x670)", "must_match_any": ["b650", "x670"], "excludes": ["b450", "b550"], "market_value": 150, "max_price": 138 }
-      ]
-    },
-    "combo": {
-      "webhook_env": "WEBHOOK_MOBO",
-      "ebay_category_id": "131511",
-      "category_query": [
-        "(b450,x470,b550,x570,b650,x670) ryzen (combo,bundle,motherboard)",
-        "(b460,b560,z490,z590,b660,b760,z690,z790) intel (combo,bundle,motherboard)"
-      ],
-      "max_price": 650,
-      "excludes": [
-        "bent pin", "bent pins", "broken pin", "broken pins", "missing pin", "missing pins",
-        "damaged pin", "damaged pins", "socket damage", "no post", "no boot", "no display",
-        "no video", "won't boot", "wont boot", "won't post", "wont post", "boot loop",
-        "dell", "hp", "lenovo", "acer", "oem", "proprietary", "ddr3", "xeon", "pentium", "celeron",
-        "a320", "a520", "h410", "h510", "h610", "h810"
       ]
     },
     "gpu": {
