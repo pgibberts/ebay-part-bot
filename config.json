@@ -62,7 +62,7 @@
         { "label": "Intel i7-14700K / 14700KF", "query": "(\"14700k\",\"14700kf\")", "must_match_any": ["14700k", "14700kf"], "market_value": 285, "max_price": 265 }
       ]
     },
-      "motherboard": {
+    "motherboard": {
       "webhook_env": "WEBHOOK_MOBO",
       "ebay_category_id": "1244",
       "max_price": 650,
@@ -134,12 +134,28 @@
     },
     "ssd": {
       "webhook_env": "WEBHOOK_SSD",
-      "category_query": "(500gb,512gb,1tb,2tb) nvme",
-      "excludes": ["120gb", "128gb", "enclosure", "adapter", "hdd", "hard drive", "2230", "2242", "sata", "2.5", "external", "portable", "usb", "locked", "encrypted", "low health", "combo", "bundle"],
+      "category_query": [
+        "(500gb,512gb,1tb,2tb) nvme",
+        "(2tb,4tb,6tb,8tb,10tb,12tb,14tb,16tb) (hdd,\"hard drive\")"
+      ],
+      "excludes": [
+        "120gb", "128gb", "enclosure", "adapter", "2230", "2242", "2.5", "2.5\"",
+        "external", "portable", "usb", "locked", "encrypted", "low health",
+        "bad sector", "bad sectors", "caution", "warning", "sas", "enterprise sas",
+        "caddy only", "tray only", "combo", "bundle"
+      ],
       "searches": [
-        { "label": "512GB NVMe M.2 SSD", "query": "512gb nvme", "must_match_any": ["500gb", "512gb", "512 gb"], "excludes": ["256gb", "1tb", "2tb", "4tb"], "market_value": 42, "max_price": 38 },
-        { "label": "1TB NVMe M.2 SSD", "query": "1tb nvme", "must_match_any": ["1tb", "1 tb"], "excludes": ["256gb", "512gb", "2tb", "4tb"], "market_value": 72, "max_price": 65 },
-        { "label": "2TB NVMe M.2 SSD", "query": "2tb nvme", "must_match_any": ["2tb", "2 tb"], "excludes": ["256gb", "512gb", "1tb", "4tb"], "market_value": 125, "max_price": 114 }
+        { "label": "512GB NVMe M.2 SSD", "query": "512gb nvme", "must_match_any": ["500gb", "512gb", "512 gb"], "excludes": ["256gb", "1tb", "2tb", "4tb", "hdd", "hard drive"], "market_value": 42, "max_price": 38 },
+        { "label": "1TB NVMe M.2 SSD", "query": "1tb nvme", "must_match_any": ["1tb", "1 tb"], "excludes": ["256gb", "512gb", "2tb", "4tb", "hdd", "hard drive"], "market_value": 72, "max_price": 65 },
+        { "label": "2TB NVMe M.2 SSD", "query": "2tb nvme", "must_match_any": ["2tb", "2 tb"], "excludes": ["256gb", "512gb", "1tb", "4tb", "hdd", "hard drive"], "market_value": 125, "max_price": 114 },
+        { "label": "2TB 3.5\" SATA HDD", "query": "2tb hdd", "must_match_any": ["2tb", "2 tb"], "excludes": ["nvme", "m.2", "ssd", "1tb", "4tb", "6tb", "8tb"], "market_value": 32, "max_price": 28 },
+        { "label": "4TB 3.5\" SATA HDD", "query": "4tb hdd", "must_match_any": ["4tb", "4 tb"], "excludes": ["nvme", "m.2", "ssd", "2tb", "6tb", "8tb", "10tb"], "market_value": 55, "max_price": 49 },
+        { "label": "6TB 3.5\" SATA HDD", "query": "6tb hdd", "must_match_any": ["6tb", "6 tb"], "excludes": ["nvme", "m.2", "ssd", "4tb", "8tb", "10tb", "12tb"], "market_value": 75, "max_price": 68 },
+        { "label": "8TB 3.5\" SATA HDD", "query": "8tb hdd", "must_match_any": ["8tb", "8 tb"], "excludes": ["nvme", "m.2", "ssd", "4tb", "6tb", "10tb", "12tb"], "market_value": 95, "max_price": 86 },
+        { "label": "10TB 3.5\" SATA HDD", "query": "10tb hdd", "must_match_any": ["10tb", "10 tb"], "excludes": ["nvme", "m.2", "ssd", "8tb", "12tb", "14tb"], "market_value": 115, "max_price": 105 },
+        { "label": "12TB 3.5\" SATA HDD", "query": "12tb hdd", "must_match_any": ["12tb", "12 tb"], "excludes": ["nvme", "m.2", "ssd", "10tb", "14tb", "16tb"], "market_value": 135, "max_price": 124 },
+        { "label": "14TB 3.5\" SATA HDD", "query": "14tb hdd", "must_match_any": ["14tb", "14 tb"], "excludes": ["nvme", "m.2", "ssd", "12tb", "16tb", "18tb"], "market_value": 155, "max_price": 142 },
+        { "label": "16TB 3.5\" SATA HDD", "query": "16tb hdd", "must_match_any": ["16tb", "16 tb"], "excludes": ["nvme", "m.2", "ssd", "14tb", "18tb", "20tb"], "market_value": 180, "max_price": 165 }
       ]
     },
     "ram": {
